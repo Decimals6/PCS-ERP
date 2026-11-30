@@ -44,6 +44,7 @@ Dokumen ini menjadi acuan standar bagi developer maupun AI coding agent dalam me
   - `components/Sidebar.tsx` - Navigasi dinamis sesuai Mode Operasi (`mode_1_gudang` / `mode_2_finance` / `all`).
   - `components/SearchableSelect.tsx` - Komponen dropdown searchable reusable untuk pemilihan Customer, Supplier, Barang, dan filter partner.
   - `components/PaginationBar.tsx` - Komponen kontrol paginasi reusable (pilihan item per halaman 10/20/50/100, nomor halaman, Prev/Next).
+  - `components/RowActionMenu.tsx` - Komponen dropdown menu aksi baris tabel (`â‹®`) berbasis React Portal (`createPortal` ke `document.body`) dengan kalkulasi posisi `fixed` anti-clipping dan auto-flip vertikal.
   - `components/PdfPreviewModal.tsx` - Modal pratinjau HTML dokumen & export ke file PDF.
   - `pages/DashboardPage.tsx` - Ringkasan KPI, peringatan stok menipis (<= 5), aksi cepat.
   - `pages/MasterDataPage.tsx` - Manajemen Barang, Customer, Supplier, download template CSV & Bulk Import.
@@ -154,3 +155,17 @@ Seluruh rangkaian fitur mutasi barang kronologis, rebuild buku besar stok, dan d
 - **Folder Salinan Otomatis Opsional (`app_settings.custom_backup_dir`)**:
   - User dapat memilih folder eksternal (misal folder sinkronisasi cloud/drive lokal) melalui halaman **Pusat Backup & Export Data** (`BackupExportPage.tsx`, via IPC `db:selectCustomBackupFolder` & `db:openLocation`).
   - Setiap backup manual (`backupDatabase`) maupun auto-backup sebelum rebuild otomatis menyalin file `.db` ke folder pilihan tersebut melalui `copyBackupToCustomFolder()`.
+
+---
+
+## 7. Pembaruan UI/UX Tabel & Menu Aksi Terkini (v1.0.5 - 30 November 2026)
+
+Penyederhanaan kepadatan kolom dan konsolidasi tombol aksi baris tabel di seluruh halaman transaksi utama (`InvoicesPage.tsx`, `OrdersPage.tsx`, dan `DeliveryNotesPage.tsx`):
+
+- **Komponen Portal `RowActionMenu.tsx` (`src/components/RowActionMenu.tsx`)**:
+  - Merender popover menu titik tiga (`â‹®`) menggunakan `createPortal(..., document.body)` dengan posisi `fixed` (`z-[9999]`) berbasis koordinat `getBoundingClientRect()` tombol pemicu.
+  - Menghindari bug *z-index stacking context* antar-baris `sticky right-0` maupun pemotongan (`overflow-hidden`) pada kontainer tabel, serta otomatis membuka ke atas (*auto-flip*) bila mendekati batas bawah layar.
+  - Seluruh aksi per baris (Bayar/Terima Pelunasan, Cetak Faktur, Cetak Faktur Ongkir, Edit, Transfer JSON ke Finance, dan Hapus) dikonsolidasikan ke dalam satu kolom `Aksi` ramping (`w-12`, `sticky right-0`).
+- **Standardisasi Layout & Kepadatan Kolom**:
+  - **Invoices (`InvoicesPage.tsx`)**: Menggabungkan status (`Lunas` / `Cicil` / `Belum Lunas`) sebagai badge di bawah nominal `Sisa Tagihan` (`Sisa & Status`), menampilkan badge `Out`/`In` di samping nomor invoice, membatasi lebar referensi `SO`/`SJ` dengan `truncate` + hover tooltip, serta menerapkan `tabular-nums` pada seluruh nominal uang.
+  - **Orders (`OrdersPage.tsx`) & Surat Jalan (`DeliveryNotesPage.tsx`)**: Menggabungkan badge jenis (`PO`/`SO` dan `Masuk`/`Keluar`) ke kolom nomor dokumen, memadatkan `PPN` di bawah `DPP` pada Orders, serta menerapkan `truncate` + tooltip pada kolom teks panjang (`Partner`, `Alamat Tujuan`, `Keterangan`).

@@ -1,7 +1,7 @@
 import { getDb, queryOne, queryAll, execute, saveDatabase } from './database';
 import { DEFAULT_PDF_TEMPLATES } from './defaultTemplates';
 
-const LATEST_SCHEMA_VERSION = 11;
+const LATEST_SCHEMA_VERSION = 12;
 
 function addColumnIfNotExists(table: string, column: string, definition: string): void {
   const cols = queryAll<{ name: string }>(`PRAGMA table_info(${table})`);
@@ -59,6 +59,10 @@ export function runMigrations(): void {
 
   if (currentVersion < 11) {
     migrateToV11();
+  }
+
+  if (currentVersion < 12) {
+    migrateToV12();
   }
 
   if (currentVersion < LATEST_SCHEMA_VERSION) {
@@ -462,6 +466,23 @@ function migrateToV11(): void {
       [seed.name, seed.html_content, seed.css_content, now, 'INVOICE_DOT'],
       false
     );
+  }
+}
+
+function migrateToV12(): void {
+  const now = new Date().toISOString();
+  for (const docType of ['INVOICE_ONGKIR', 'INVOICE_ONGKIR_DOT'] as const) {
+    const seed = DEFAULT_PDF_TEMPLATES.find((t) => t.doc_type === docType);
+    if (seed) {
+      const existing = queryOne('SELECT id FROM pdf_templates WHERE doc_type = ?', [docType]);
+      if (!existing) {
+        execute(
+          'INSERT INTO pdf_templates (doc_type, name, html_content, css_content, updated_at) VALUES (?, ?, ?, ?, ?)',
+          [seed.doc_type, seed.name, seed.html_content, seed.css_content, now],
+          false
+        );
+      }
+    }
   }
 }
 

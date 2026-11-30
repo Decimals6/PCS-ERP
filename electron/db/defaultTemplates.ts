@@ -584,6 +584,215 @@ table.items tr.spacer-row td { height: 42px; }
 </div>`
   },
   {
+    doc_type: 'INVOICE_ONGKIR',
+    name: 'Faktur Ongkir (PDF / A4)',
+    css_content: `* { box-sizing: border-box; margin: 0; padding: 0; }
+@page { size: A4 portrait; margin: 12mm 14mm; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 11.5px; color: #000000; padding: 0; line-height: 1.45; }
+.top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 18px; }
+.company-block { width: 52%; }
+.company-block .company-name { font-weight: 700; font-size: 12px; margin-bottom: 2px; }
+.company-block .company-addr { white-space: pre-line; text-transform: uppercase; }
+.customer-block { width: 42%; }
+.customer-block .cust-label { margin-bottom: 2px; }
+.customer-block .cust-name { font-weight: 700; text-transform: uppercase; }
+.customer-block .cust-addr { white-space: pre-line; text-transform: uppercase; }
+.doc-title { text-align: center; font-size: 14px; font-weight: 700; letter-spacing: 0.4px; margin: 12px 0 18px; text-transform: uppercase; }
+.meta-grid { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 16px; }
+.meta-col { width: 48%; }
+.meta-table { width: 100%; border-collapse: collapse; }
+.meta-table td { padding: 3px 0; vertical-align: top; font-size: 11.5px; }
+.meta-table td.lbl { width: 115px; }
+.meta-table td.sep { width: 16px; text-align: center; }
+table.items { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+table.items th { border: 1px solid #000000; padding: 6px 8px; font-weight: 700; font-size: 11.5px; text-align: center; }
+table.items td { border: 1px solid #000000; padding: 6px 8px; font-size: 11.5px; vertical-align: top; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.totals-wrap { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+.totals-table { width: 44%; border-collapse: collapse; }
+.totals-table td { padding: 3.5px 4px; font-size: 11.5px; }
+.totals-table tr.grand td { font-weight: 700; padding-top: 5px; }
+.sig-right-wrap { display: flex; justify-content: flex-end; margin-top: 6px; margin-bottom: 6px; }
+.sig-right-box { width: 210px; text-align: center; }
+.terbilang-line { margin-top: 6px; margin-bottom: 4px; font-size: 11.5px; }
+.bank-block { font-size: 11.5px; line-height: 1.45; margin-bottom: 24px; }
+.bank-block .bank-holder { font-weight: 700; }
+.sig-bottom-wrap { display: flex; justify-content: flex-end; margin-top: 28px; }
+.sig-bottom-box { width: 210px; text-align: center; }`,
+    html_content: `<div class="top-row">
+  <div class="company-block">
+    <div class="company-name">{{company_name}}</div>
+    <div class="company-addr">{{company_address}}</div>
+  </div>
+  <div class="customer-block">
+    <div class="cust-label">Kepada Yth,</div>
+    <div class="cust-name">{{partner_nama}}</div>
+    <div class="cust-addr">{{partner_alamat}}</div>
+  </div>
+</div>
+
+<div class="doc-title">FAKTUR PENJUALAN</div>
+
+<div class="meta-grid">
+  <div class="meta-col">
+    <table class="meta-table">
+      <tr><td class="lbl">No SJ</td><td class="sep">:</td><td>{{delivery_note_no}}</td></tr>
+      <tr><td class="lbl">No Faktur</td><td class="sep">:</td><td>{{no}}</td></tr>
+    </table>
+  </div>
+  <div class="meta-col">
+    <table class="meta-table">
+      <tr><td class="lbl">No PO</td><td class="sep">:</td><td>{{order_no}}</td></tr>
+      <tr><td class="lbl">Tanggal Invoice</td><td class="sep">:</td><td>{{tgl_long}}</td></tr>
+    </table>
+  </div>
+</div>
+
+<table class="items">
+  <thead>
+    <tr>
+      <th style="width: 42px;">No</th>
+      <th>Keterangan</th>
+      <th style="width: 96px;">Jumlah</th>
+      <th style="width: 130px;">Harga Satuan (Rp)</th>
+      <th style="width: 135px;">Total (Rp)</th>
+    </tr>
+  </thead>
+  <tbody>{{ongkir_rows_pdf}}</tbody>
+</table>
+
+<div class="totals-wrap">
+  <table class="totals-table">
+    <tr class="grand"><td>Grand Total</td><td class="text-right">{{ongkir}}</td></tr>
+  </table>
+</div>
+
+<div class="sig-right-wrap">
+  <div class="sig-right-box">Hormat Kami,</div>
+</div>
+
+<div class="terbilang-line">Jumlah Yang Harus Dibayar # {{terbilang_ongkir}} #</div>
+
+<div class="bank-block">
+  <div>Pembayaran ditransfer ke:</div>
+  <div class="bank-holder">{{company_name}}</div>
+  <div>{{bank_name}}</div>
+  <div>{{bank_account}}</div>
+</div>
+
+<div class="sig-bottom-wrap">
+  <div class="sig-bottom-box">{{company_name}}</div>
+</div>`
+  },
+  {
+    doc_type: 'INVOICE_ONGKIR_DOT',
+    name: 'Faktur Ongkir (Dot Matrix)',
+    css_content: `* { box-sizing: border-box; margin: 0; padding: 0; }
+@page { size: A4 portrait; margin: 4mm 6mm; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 11.5px; font-weight: 600; color: #000000; padding: 0; line-height: 1.3; }
+.dot-half-sheet { width: 100%; max-height: 132mm; overflow: hidden; }
+.top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 6px; }
+.company-block { width: 55%; }
+.company-block .company-name { font-weight: 700; text-transform: uppercase; }
+.company-block .company-addr { white-space: pre-line; text-transform: uppercase; }
+.customer-block { width: 40%; }
+.customer-block .cust-addr { white-space: pre-line; }
+.doc-title { text-align: center; font-size: 13.5px; font-weight: 700; letter-spacing: 0.6px; margin: 4px 0 8px; text-transform: uppercase; }
+.meta-grid { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 6px; }
+.meta-left { width: 55%; }
+.meta-right { width: 40%; }
+.meta-table { width: 100%; border-collapse: collapse; }
+.meta-table td { padding: 1px 0; vertical-align: top; font-size: 11.5px; font-weight: 600; }
+.meta-table td.lbl-left { width: 88px; }
+.meta-table td.lbl-right { width: 126px; }
+.meta-table td.sep { width: 14px; }
+table.items { width: 100%; border-collapse: collapse; margin-bottom: 6px; border: 1.5px solid #000000; }
+table.items th { border: 1px solid #000000; padding: 3px 5px; font-weight: 700; font-size: 11px; text-align: center; vertical-align: middle; }
+table.items td { border-left: 1px solid #000000; border-right: 1px solid #000000; padding: 4px 6px; font-size: 11.5px; font-weight: 600; vertical-align: top; }
+table.items tr.spacer-row td { height: 54px; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.totals-wrap { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+.totals-table { width: 46%; border-collapse: collapse; }
+.totals-table td { padding: 1.5px 4px; font-size: 11.5px; font-weight: 600; }
+.terbilang-line { margin-bottom: 6px; font-size: 11.5px; font-weight: 600; }
+.bottom-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 2px; }
+.bank-col { width: 48%; }
+.bank-table { border-collapse: collapse; margin-top: 1px; }
+.bank-table td { padding: 1px 0; font-size: 11.5px; font-weight: 600; vertical-align: top; }
+.bank-table td.lbl { width: 68px; }
+.bank-table td.sep { width: 14px; }
+.sig-col { width: 23%; text-align: center; }`,
+    html_content: `<div class="dot-half-sheet">
+<div class="top-row">
+  <div class="company-block">
+    <div class="company-name">{{company_name}}</div>
+    <div class="company-addr">{{company_address}}</div>
+  </div>
+  <div class="customer-block">
+    <div>Kepada Yth,</div>
+    <div>{{partner_nama}}</div>
+    <div class="cust-addr">{{partner_alamat}}</div>
+  </div>
+</div>
+
+<div class="doc-title">FAKTUR PENJUALAN</div>
+
+<div class="meta-grid">
+  <div class="meta-left">
+    <table class="meta-table">
+      <tr><td class="lbl-left">NO SJ</td><td class="sep">:</td><td>{{delivery_note_no}}</td></tr>
+      <tr><td class="lbl-left">NO. Faktur</td><td class="sep">:</td><td>{{no}}</td></tr>
+    </table>
+  </div>
+  <div class="meta-right">
+    <table class="meta-table">
+      <tr><td class="lbl-right">NO. SO</td><td class="sep">:</td><td>{{order_no}}</td></tr>
+      <tr><td class="lbl-right">Tanggal Invoice</td><td class="sep">:</td><td>{{tgl_long}}</td></tr>
+    </table>
+  </div>
+</div>
+
+<table class="items">
+  <thead>
+    <tr>
+      <th style="width: 56px;">NO</th>
+      <th>Keterangan</th>
+      <th style="width: 84px;">Jumlah</th>
+      <th style="width: 126px;">Harga Satuan<br/>( RP )</th>
+      <th style="width: 145px;">Total ( RP )</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{ongkir_rows_dot}}
+    <tr class="spacer-row"><td></td><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+
+<div class="totals-wrap">
+  <table class="totals-table">
+    <tr><td>Grand Total</td><td class="text-right">{{ongkir_plain}}</td></tr>
+  </table>
+</div>
+
+<div class="terbilang-line">Jumlah Yang Harus Dibayar : # {{terbilang_ongkir}} #</div>
+
+<div class="bottom-row">
+  <div class="bank-col">
+    <div>Pembayaran Ditransfer ke :</div>
+    <table class="bank-table">
+      <tr><td class="lbl">AN</td><td class="sep">:</td><td>{{company_name}}</td></tr>
+      <tr><td class="lbl">Norek</td><td class="sep">:</td><td>{{bank_account_spaced}}</td></tr>
+      <tr><td class="lbl">Bank</td><td class="sep">:</td><td>{{bank_name}}</td></tr>
+    </table>
+  </div>
+  <div class="sig-col">Penerima,</div>
+  <div class="sig-col">Hormat kami,</div>
+</div>
+</div>`
+  },
+  {
     doc_type: 'SAMPLE',
     name: 'Tanda Terima Sampel (PDF / A4)',
     css_content: `* { box-sizing: border-box; margin: 0; padding: 0; }

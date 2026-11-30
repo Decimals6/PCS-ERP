@@ -5,6 +5,7 @@ import { generateDocNumber, generateSuratJalanKeluarNumber, todayIso } from '../
 import { PdfPreviewModal } from '../components/PdfPreviewModal';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { compareStringsNatural, SortableTh, SortConfig, toggleSort } from '../components/SortableTh';
+import { RowActionMenu } from '../components/RowActionMenu';
 import { useAppDialog } from '../components/AppDialogProvider';
 
 export const DeliveryNotesPage: React.FC = () => {
@@ -76,10 +77,7 @@ export const DeliveryNotesPage: React.FC = () => {
     let defaultNo = generateDocNumber('SJM');
     if (type === 'out') {
       const allSjOut: DeliveryNote[] = await window.api.listDeliveryNotes('out');
-      defaultNo = generateSuratJalanKeluarNumber(
-        allSjOut.map((n: DeliveryNote) => n.no),
-        today
-      );
+      defaultNo = generateSuratJalanKeluarNumber(allSjOut, today);
     }
     setForm({
       no: defaultNo,
@@ -261,79 +259,100 @@ export const DeliveryNotesPage: React.FC = () => {
       </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
-            <tr>
-              <SortableTh
-                label="No. Surat Jalan"
-                sortKey="no"
-                sortConfig={sortConfig}
-                onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
-              />
-              <SortableTh
-                label="Tanggal"
-                sortKey="tgl"
-                sortConfig={sortConfig}
-                onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
-              />
-              <th className="px-4 py-3">Jenis</th>
-              <th className="px-4 py-3">Ref. PO / SO</th>
-              <th className="px-4 py-3">Alamat Tujuan</th>
-              <th className="px-4 py-3">Keterangan</th>
-              <th className="px-4 py-3 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {sortedNotes.length === 0 ? (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
-                  Belum ada data Surat Jalan.
-                </td>
+                <SortableTh
+                  label="No. Surat Jalan"
+                  sortKey="no"
+                  sortConfig={sortConfig}
+                  onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
+                  className="px-3 py-2.5 whitespace-nowrap"
+                />
+                <SortableTh
+                  label="Tanggal"
+                  sortKey="tgl"
+                  sortConfig={sortConfig}
+                  onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
+                  className="px-2.5 py-2.5 whitespace-nowrap"
+                />
+                <th className="px-3 py-2.5 whitespace-nowrap">Ref. PO / SO</th>
+                <th className="px-3 py-2.5">Alamat Tujuan</th>
+                <th className="px-3 py-2.5">Keterangan</th>
+                <th className="sticky right-0 bg-slate-50 px-2.5 py-2.5 text-right whitespace-nowrap">Aksi</th>
               </tr>
-            ) : (
-              sortedNotes.map((n) => (
-                <tr key={n.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-900">{n.no}</td>
-                  <td className="px-4 py-3 text-slate-600">{n.tgl}</td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        n.type === 'in' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
-                      }`}
-                    >
-                      {n.type === 'in' ? 'Masuk (+Stok)' : 'Keluar (-Stok)'}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-700">{n.order_no || '-'}</td>
-                  <td className="px-4 py-3 text-slate-600 max-w-xs truncate">{n.alamat_tujuan || '-'}</td>
-                  <td className="px-4 py-3 text-slate-500 max-w-xs truncate">{n.keterangan || '-'}</td>
-                  <td className="px-4 py-3 text-right space-x-1">
-                    <button
-                      onClick={() => setPreviewId(n.id!)}
-                      title="Cetak / Preview PDF"
-                      className="p-1.5 text-slate-600 hover:text-blue-600"
-                    >
-                      <Printer className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => handleExportTransfer(n.id!)}
-                      title="Export JSON untuk Transfer ke Finance"
-                      className="p-1.5 text-slate-600 hover:text-emerald-600"
-                    >
-                      <Share2 className="h-4 w-4" />
-                    </button>
-                    <button onClick={() => openEdit(n.id!)} title="Edit" className="p-1.5 text-slate-600 hover:text-amber-600">
-                      <Edit2 className="h-4 w-4" />
-                    </button>
-                    <button onClick={() => handleDelete(n.id!)} title="Hapus" className="p-1.5 text-slate-600 hover:text-rose-600">
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {sortedNotes.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
+                    Belum ada data Surat Jalan.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                sortedNotes.map((n) => (
+                  <tr key={n.id} className="group hover:bg-slate-50">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-xs font-semibold text-slate-900">{n.no}</span>
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                            n.type === 'in' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                          }`}
+                        >
+                          {n.type === 'in' ? 'Masuk' : 'Keluar'}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="px-2.5 py-2.5 whitespace-nowrap text-xs text-slate-600">{n.tgl}</td>
+                    <td className="px-3 py-2.5 font-mono text-xs text-slate-700 whitespace-nowrap">
+                      {n.order_no || '-'}
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <div title={n.alamat_tujuan || ''} className="max-w-[190px] truncate text-xs text-slate-600">
+                        {n.alamat_tujuan || '-'}
+                      </div>
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <div title={n.keterangan || ''} className="max-w-[160px] truncate text-xs text-slate-500">
+                        {n.keterangan || '-'}
+                      </div>
+                    </td>
+                    <td className="sticky right-0 w-12 bg-white px-2.5 py-2.5 text-center whitespace-nowrap transition-colors group-hover:bg-slate-50">
+                      <RowActionMenu
+                        items={[
+                          {
+                            label: 'Cetak / Preview PDF',
+                            icon: <Printer className="h-3.5 w-3.5" />,
+                            onClick: () => setPreviewId(n.id!),
+                          },
+                          {
+                            label: 'Edit Surat Jalan',
+                            icon: <Edit2 className="h-3.5 w-3.5" />,
+                            onClick: () => openEdit(n.id!),
+                          },
+                          {
+                            label: 'Transfer JSON ke Finance',
+                            icon: <Share2 className="h-3.5 w-3.5" />,
+                            variant: 'emerald',
+                            onClick: () => handleExportTransfer(n.id!),
+                          },
+                          {
+                            label: 'Hapus Surat Jalan',
+                            icon: <Trash2 className="h-3.5 w-3.5" />,
+                            variant: 'danger',
+                            onClick: () => handleDelete(n.id!),
+                          },
+                        ]}
+                      />
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {modalOpen && (

@@ -375,11 +375,28 @@ export function buildDocumentHtml(docType: DocType, docId: number): { html: stri
       items_rows_sj_pdf: itemsRowsSjPdf,
       items_rows_sj_dot: itemsRowsSjDot,
     };
-  } else if (docType === 'INVOICE' || docType === 'INVOICE_DOT') {
+  } else if (
+    docType === 'INVOICE' ||
+    docType === 'INVOICE_DOT' ||
+    docType === 'INVOICE_ONGKIR' ||
+    docType === 'INVOICE_ONGKIR_DOT'
+  ) {
     const inv = getInvoiceById(docId);
     if (!inv) throw new Error('Dokumen Invoice tidak ditemukan.');
-    const suffixTag = docType === 'INVOICE_DOT' ? '_DOT' : '';
-    defaultFilename = `INV_${inv.no.replace(/[^a-zA-Z0-9-_]/g, '_')}${suffixTag}.pdf`;
+    const isOngkirDoc = docType === 'INVOICE_ONGKIR' || docType === 'INVOICE_ONGKIR_DOT';
+    const isDotDoc = docType === 'INVOICE_DOT' || docType === 'INVOICE_ONGKIR_DOT';
+    const ongkirVal = Number(inv.ongkir || 0);
+    if (isOngkirDoc) {
+      if (inv.type !== 'out') {
+        throw new Error('Invoice Ongkir hanya tersedia untuk Invoice Penjualan (Keluar).');
+      }
+      if (ongkirVal <= 0) {
+        throw new Error('Nominal ongkir pada invoice ini adalah 0.');
+      }
+    }
+    const prefixTag = isOngkirDoc ? 'INV_ONGKIR_' : 'INV_';
+    const suffixTag = isDotDoc ? '_DOT' : '';
+    defaultFilename = `${prefixTag}${inv.no.replace(/[^a-zA-Z0-9-_]/g, '_')}${suffixTag}.pdf`;
 
     const partner =
       inv.type === 'out' && inv.cust_id
@@ -406,8 +423,11 @@ export function buildDocumentHtml(docType: DocType, docId: number): { html: stri
       )
       .join('');
 
+    const ongkirRowsPdf = `<tr><td class="text-center">1</td><td>Ongkos Kirim</td><td class="text-right">${formatQtyPdf(1)}</td><td class="text-right">${formatPlainNumber(ongkirVal, 2)}</td><td class="text-right">${formatPlainNumber(ongkirVal, 0)}</td></tr>`;
+    const ongkirRowsDot = `<tr><td class="text-center">1</td><td>Ongkos Kirim</td><td class="text-center">${formatQtyDot(1)}</td><td class="text-right">${formatPlainNumber(ongkirVal, 2)}</td><td class="text-right">${formatPlainNumber(ongkirVal, 0)}</td></tr>`;
+
     const dppNet = Math.max(0, Number(inv.dpp || 0) - Number(inv.diskon || 0));
-    const grandTotalVal = Number(inv.total || 0) + Number(inv.ongkir || 0);
+    const grandTotalVal = Number(inv.total || 0);
 
     vars = {
       ...vars,
@@ -425,18 +445,22 @@ export function buildDocumentHtml(docType: DocType, docId: number): { html: stri
       items_rows: itemsRows,
       items_rows_pdf: itemsRowsPdf,
       items_rows_dot: itemsRowsDot,
+      ongkir_rows_pdf: ongkirRowsPdf,
+      ongkir_rows_dot: ongkirRowsDot,
       dpp: formatRupiah(inv.dpp),
-      dpp_net: docType === 'INVOICE_DOT' ? formatPlainNumber(dppNet, 0) : formatRupiah(dppNet),
+      dpp_net: isDotDoc ? formatPlainNumber(dppNet, 0) : formatRupiah(dppNet),
       diskon: formatRupiah(inv.diskon),
       ppn: String(inv.ppn),
       ppn_nominal: formatRupiah(inv.ppn_nominal),
       ppn_nominal_plain: formatPlainNumber(inv.ppn_nominal, 0),
-      ongkir: formatRupiah(inv.ongkir),
+      ongkir: formatRupiah(ongkirVal),
+      ongkir_plain: formatPlainNumber(ongkirVal, 0),
       total: formatRupiah(inv.total),
       grand_total: formatRupiah(grandTotalVal),
       grand_total_plain: formatPlainNumber(grandTotalVal, 0),
       pembulatan: '0',
       terbilang: escapeHtml(terbilangRupiah(grandTotalVal)),
+      terbilang_ongkir: escapeHtml(terbilangRupiah(ongkirVal)),
       bank_name: 'BCA',
       bank_account: '009-3333-095',
       bank_account_spaced: '009 - 3333 - 095',
@@ -515,7 +539,7 @@ export async function exportDocumentToPdf(
 
   try {
     await printWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
-    const isDotMatrix = docType === 'INVOICE_DOT' || docType === 'SJ_DOT';
+    const isDotMatrix = docType === 'INVOICE_DOT' || docType === 'INVOICE_ONGKIR_DOT' || docType === 'SJ_DOT';
     const pdfBuffer = await printWin.webContents.printToPDF({
       printBackground: true,
       preferCSSPageSize: true,
@@ -573,7 +597,7 @@ export async function printDocumentDirect(
 
   try {
     await printWin.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
-    const isDotMatrix = docType === 'INVOICE_DOT' || docType === 'SJ_DOT';
+    const isDotMatrix = docType === 'INVOICE_DOT' || docType === 'INVOICE_ONGKIR_DOT' || docType === 'SJ_DOT';
     const pdfBuffer = await printWin.webContents.printToPDF({
       printBackground: true,
       preferCSSPageSize: true,

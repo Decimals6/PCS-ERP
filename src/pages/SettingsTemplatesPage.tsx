@@ -190,7 +190,17 @@ export const SettingsTemplatesPage: React.FC<SettingsTemplatesPageProps> = ({
       .replace(/\{\{ppn\}\}/g, String(formSettings.default_ppn || '11'))
       .replace(/\{\{ppn_nominal\}\}/g, 'Rp 91.641')
       .replace(/\{\{ppn_nominal_plain\}\}/g, '91.641')
-      .replace(/\{\{ongkir\}\}/g, 'Rp 0')
+      .replace(/\{\{ongkir\}\}/g, 'Rp 25.000')
+      .replace(/\{\{ongkir_plain\}\}/g, '25.000')
+      .replace(
+        /\{\{ongkir_rows_pdf\}\}/g,
+        '<tr><td class="text-center">1</td><td>Ongkos Kirim</td><td class="text-right">1,00</td><td class="text-right">25.000</td><td class="text-right">25.000</td></tr>'
+      )
+      .replace(
+        /\{\{ongkir_rows_dot\}\}/g,
+        '<tr><td class="text-center">1</td><td>Ongkos Kirim</td><td class="text-center">1</td><td class="text-right">25.000</td><td class="text-right">25.000</td></tr>'
+      )
+      .replace(/\{\{terbilang_ongkir\}\}/g, 'Dua Puluh Lima Ribu Rupiah')
       .replace(/\{\{total\}\}/g, 'Rp 924.741')
       .replace(/\{\{total_plain\}\}/g, '924.741')
       .replace(/\{\{grand_total\}\}/g, 'Rp 924.741')
@@ -411,7 +421,7 @@ export const SettingsTemplatesPage: React.FC<SettingsTemplatesPageProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {(['PO', 'SO', 'SJ', 'INVOICE', 'INVOICE_DOT'] as DocType[]).map((dt) => (
+            {(['PO', 'SO', 'SJ', 'INVOICE', 'INVOICE_DOT', 'INVOICE_ONGKIR', 'INVOICE_ONGKIR_DOT'] as DocType[]).map((dt) => (
               <button
                 key={dt}
                 type="button"
@@ -420,7 +430,15 @@ export const SettingsTemplatesPage: React.FC<SettingsTemplatesPageProps> = ({
                   selectedDocType === dt ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                {dt === 'INVOICE' ? 'Template Invoice (PDF)' : dt === 'INVOICE_DOT' ? 'Template Invoice (Dot Matrix)' : `Template ${dt}`}
+                {dt === 'INVOICE'
+                  ? 'Template Invoice (PDF)'
+                  : dt === 'INVOICE_DOT'
+                    ? 'Template Invoice (Dot Matrix)'
+                    : dt === 'INVOICE_ONGKIR'
+                      ? 'Template Invoice Ongkir (PDF)'
+                      : dt === 'INVOICE_ONGKIR_DOT'
+                        ? 'Template Invoice Ongkir (Dot Matrix)'
+                        : `Template ${dt}`}
               </button>
             ))}
           </div>

@@ -5,6 +5,7 @@ import { formatRupiah, generateDocNumber, generateSalesOrderNumber, todayIso } f
 import { PdfPreviewModal } from '../components/PdfPreviewModal';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { compareStringsNatural, SortableTh, SortConfig, toggleSort } from '../components/SortableTh';
+import { RowActionMenu } from '../components/RowActionMenu';
 import { useAppDialog } from '../components/AppDialogProvider';
 
 export const OrdersPage: React.FC = () => {
@@ -105,10 +106,7 @@ export const OrdersPage: React.FC = () => {
     let defaultNo = generateDocNumber('PO');
     if (type === 'out') {
       const allSalesOrders = await window.api.listOrders('out');
-      defaultNo = generateSalesOrderNumber(
-        allSalesOrders.map((o: { no: any; }) => o.no),
-        today
-      );
+      defaultNo = generateSalesOrderNumber(allSalesOrders, today);
     }
     const initial: Order = {
       tgl: today,
@@ -259,95 +257,116 @@ export const OrdersPage: React.FC = () => {
       </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
-            <tr>
-              <SortableTh
-                label="No. Dokumen"
-                sortKey="no"
-                sortConfig={sortConfig}
-                onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
-              />
-              <SortableTh
-                label="Tanggal"
-                sortKey="tgl"
-                sortConfig={sortConfig}
-                onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
-              />
-              <th className="px-4 py-3">Jenis</th>
-              <th className="px-4 py-3">Customer / Supplier</th>
-              <SortableTh
-                label="DPP"
-                sortKey="dpp"
-                sortConfig={sortConfig}
-                onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
-                align="right"
-              />
-              <th className="px-4 py-3 text-right">PPN</th>
-              <SortableTh
-                label="Total"
-                sortKey="total"
-                sortConfig={sortConfig}
-                onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
-                align="right"
-              />
-              <th className="px-4 py-3 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {sortedOrders.length === 0 ? (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
               <tr>
-                <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
-                  Belum ada dokumen PO / SO.
-                </td>
+                <SortableTh
+                  label="No. Dokumen"
+                  sortKey="no"
+                  sortConfig={sortConfig}
+                  onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
+                  className="px-3 py-2.5 whitespace-nowrap"
+                />
+                <SortableTh
+                  label="Tanggal"
+                  sortKey="tgl"
+                  sortConfig={sortConfig}
+                  onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
+                  className="px-2.5 py-2.5 whitespace-nowrap"
+                />
+                <th className="px-3 py-2.5">Customer / Supplier</th>
+                <SortableTh
+                  label="DPP & PPN"
+                  sortKey="dpp"
+                  sortConfig={sortConfig}
+                  onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
+                  align="right"
+                  className="px-2.5 py-2.5 whitespace-nowrap"
+                />
+                <SortableTh
+                  label="Total"
+                  sortKey="total"
+                  sortConfig={sortConfig}
+                  onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
+                  align="right"
+                  className="px-2.5 py-2.5 whitespace-nowrap"
+                />
+                <th className="sticky right-0 bg-slate-50 px-2.5 py-2.5 text-right whitespace-nowrap">Aksi</th>
               </tr>
-            ) : (
-              sortedOrders.map((o) => (
-                <tr key={o.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-900">{o.no}</td>
-                  <td className="px-4 py-3 text-slate-600">{o.tgl}</td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                        o.type === 'in' ? 'bg-indigo-100 text-indigo-700' : 'bg-blue-100 text-blue-700'
-                      }`}
-                    >
-                      {o.type === 'in' ? 'PO (Pembelian)' : 'SO (Penjualan)'}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 font-medium text-slate-800">
-                    {o.type === 'out' ? o.customer_nama || '-' : o.supplier_nama || '-'}
-                  </td>
-                  <td className="px-4 py-3 text-right text-slate-600">{formatRupiah(o.dpp)}</td>
-                  <td className="px-4 py-3 text-right text-slate-600">{o.ppn}%</td>
-                  <td className="px-4 py-3 text-right font-bold text-slate-900">{formatRupiah(o.total)}</td>
-                  <td className="px-4 py-3 text-right space-x-1">
-                    <button
-                      onClick={() => setPreviewDoc({ type: o.type === 'in' ? 'PO' : 'SO', id: o.id! })}
-                      title="Cetak / Preview PDF"
-                      className="p-1.5 text-slate-600 hover:text-blue-600"
-                    >
-                      <Printer className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => handleExportTransfer(o.id!)}
-                      title="Export JSON untuk Transfer ke Finance"
-                      className="p-1.5 text-slate-600 hover:text-emerald-600"
-                    >
-                      <Share2 className="h-4 w-4" />
-                    </button>
-                    <button onClick={() => openEdit(o.id!)} title="Edit" className="p-1.5 text-slate-600 hover:text-amber-600">
-                      <Edit2 className="h-4 w-4" />
-                    </button>
-                    <button onClick={() => handleDelete(o.id!)} title="Hapus" className="p-1.5 text-slate-600 hover:text-rose-600">
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {sortedOrders.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
+                    Belum ada dokumen PO / SO.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                sortedOrders.map((o) => {
+                  const partnerName = o.type === 'out' ? o.customer_nama || '-' : o.supplier_nama || '-';
+                  return (
+                    <tr key={o.id} className="group hover:bg-slate-50">
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono text-xs font-semibold text-slate-900">{o.no}</span>
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                              o.type === 'in' ? 'bg-indigo-100 text-indigo-700' : 'bg-blue-100 text-blue-700'
+                            }`}
+                          >
+                            {o.type === 'in' ? 'PO' : 'SO'}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-2.5 py-2.5 whitespace-nowrap text-xs text-slate-600">{o.tgl}</td>
+                      <td className="px-3 py-2.5">
+                        <div title={partnerName} className="max-w-[220px] truncate text-xs font-medium text-slate-800">
+                          {partnerName}
+                        </div>
+                      </td>
+                      <td className="px-2.5 py-2.5 whitespace-nowrap text-right">
+                        <div className="tabular-nums text-xs text-slate-700">{formatRupiah(o.dpp)}</div>
+                        <div className="text-[11px] text-slate-400">PPN {o.ppn}%</div>
+                      </td>
+                      <td className="px-2.5 py-2.5 whitespace-nowrap text-right font-bold tabular-nums text-xs text-slate-900">
+                        {formatRupiah(o.total)}
+                      </td>
+                      <td className="sticky right-0 w-12 bg-white px-2.5 py-2.5 text-center whitespace-nowrap transition-colors group-hover:bg-slate-50">
+                        <RowActionMenu
+                          items={[
+                            {
+                              label: 'Cetak / Preview PDF',
+                              icon: <Printer className="h-3.5 w-3.5" />,
+                              onClick: () => setPreviewDoc({ type: o.type === 'in' ? 'PO' : 'SO', id: o.id! }),
+                            },
+                            {
+                              label: 'Edit Dokumen',
+                              icon: <Edit2 className="h-3.5 w-3.5" />,
+                              onClick: () => openEdit(o.id!),
+                            },
+                            {
+                              label: 'Transfer JSON ke Finance',
+                              icon: <Share2 className="h-3.5 w-3.5" />,
+                              variant: 'emerald',
+                              onClick: () => handleExportTransfer(o.id!),
+                            },
+                            {
+                              label: 'Hapus Dokumen',
+                              icon: <Trash2 className="h-3.5 w-3.5" />,
+                              variant: 'danger',
+                              onClick: () => handleDelete(o.id!),
+                            },
+                          ]}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {modalOpen && (

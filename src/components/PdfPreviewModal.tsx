@@ -12,10 +12,19 @@ interface PdfPreviewModalProps {
 export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({ docType, docId, onClose }) => {
   const { showAlert } = useAppDialog();
   const isInvoiceMode = docType === 'INVOICE' || docType === 'INVOICE_DOT';
+  const isInvoiceOngkirMode = docType === 'INVOICE_ONGKIR' || docType === 'INVOICE_ONGKIR_DOT';
   const isSjMode = docType === 'SJ' || docType === 'SJ_DOT';
-  const hasFormatSwitch = isInvoiceMode || isSjMode;
-  const pdfDocType: DocType = isInvoiceMode ? 'INVOICE' : 'SJ';
-  const dotDocType: DocType = isInvoiceMode ? 'INVOICE_DOT' : 'SJ_DOT';
+  const hasFormatSwitch = isInvoiceMode || isInvoiceOngkirMode || isSjMode;
+  const pdfDocType: DocType = isInvoiceMode
+    ? 'INVOICE'
+    : isInvoiceOngkirMode
+      ? 'INVOICE_ONGKIR'
+      : 'SJ';
+  const dotDocType: DocType = isInvoiceMode
+    ? 'INVOICE_DOT'
+    : isInvoiceOngkirMode
+      ? 'INVOICE_ONGKIR_DOT'
+      : 'SJ_DOT';
   const [activeDocType, setActiveDocType] = useState<DocType>(docType);
   const [html, setHtml] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
@@ -82,9 +91,11 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({ docType, docId
             <h2 className="font-semibold text-slate-800">
               {isInvoiceMode
                 ? 'Pratinjau Cetak Faktur Penjualan'
-                : isSjMode
-                  ? 'Pratinjau Cetak Surat Jalan'
-                  : `Pratinjau Cetak Dokumen (${activeDocType})`}
+                : isInvoiceOngkirMode
+                  ? 'Pratinjau Cetak Faktur Ongkir'
+                  : isSjMode
+                    ? 'Pratinjau Cetak Surat Jalan'
+                    : `Pratinjau Cetak Dokumen (${activeDocType})`}
             </h2>
           </div>
 

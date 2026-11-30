@@ -4,7 +4,7 @@ export type InvoiceType = 'in' | 'out'; // 'in' = Hutang (Supplier), 'out' = Piu
 export type InvoiceStatus = 'Belum Lunas' | 'Cicil' | 'Lunas';
 export type PaymentType = 'in' | 'out'; // 'in' = Terima Pelunasan Piutang, 'out' = Bayar Hutang
 export type MutasiType = 'in' | 'out';
-export type DocType = 'PO' | 'SO' | 'SJ' | 'SJ_DOT' | 'INVOICE' | 'INVOICE_DOT' | 'SAMPLE';
+export type DocType = 'PO' | 'SO' | 'SJ' | 'SJ_DOT' | 'INVOICE' | 'INVOICE_DOT' | 'INVOICE_ONGKIR' | 'INVOICE_ONGKIR_DOT' | 'SAMPLE';
 export type AppMode = 'mode_1_gudang' | 'mode_2_finance' | 'all';
 
 // --- MASTER DATA ---

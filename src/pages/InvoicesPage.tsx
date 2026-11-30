@@ -14,21 +14,24 @@ import {
   List,
   Wallet,
   Filter,
+  Truck,
 } from 'lucide-react';
 import {
   Barang,
   Customer,
   DeliveryNote,
+  DocType,
   Invoice,
   InvoiceDetail,
   PaymentPrefillDraft,
   Supplier,
 } from '../../shared/types';
-import { formatRupiah, generateDocNumber, todayIso } from '../utils/format';
+import { formatRupiah, generateDocNumber, generateInvoiceKeluarNumber, todayIso } from '../utils/format';
 import { PdfPreviewModal } from '../components/PdfPreviewModal';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { PaginationBar } from '../components/PaginationBar';
 import { compareStringsNatural, SortableTh, SortConfig, toggleSort } from '../components/SortableTh';
+import { RowActionMenu } from '../components/RowActionMenu';
 import { useAppDialog } from '../components/AppDialogProvider';
 
 interface InvoicesPageProps {
@@ -229,7 +232,7 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
     details: [],
   });
 
-  const [previewId, setPreviewId] = useState<number | null>(null);
+  const [previewTarget, setPreviewTarget] = useState<{ id: number; docType: DocType } | null>(null);
 
   const loadData = async () => {
     const [inv, b, c, s, dns, cfg] = await Promise.all([
@@ -469,13 +472,19 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
     return { ...draft, details, dpp, ppn_nominal: ppnNominal, total, paid, fully_paid, status };
   };
 
-  const openCreate = (type: 'in' | 'out') => {
+  const openCreate = async (type: 'in' | 'out') => {
     setEditingId(null);
     setIsLunas(false);
     setDeliveryNoteRefs([]);
+    const today = todayIso();
+    let defaultNo = generateDocNumber('INV-B');
+    if (type === 'out') {
+      const allInvoicesOut: Invoice[] = await window.api.listInvoices('out');
+      defaultNo = generateInvoiceKeluarNumber(allInvoicesOut, today);
+    }
     const initial: Invoice = {
-      no: generateDocNumber(type === 'out' ? 'INV-J' : 'INV-B'),
-      tgl: todayIso(),
+      no: defaultNo,
+      tgl: today,
       type,
       order_no: '',
       delivery_note_no: '',
@@ -632,12 +641,18 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
       });
 
       const initialDnNo = payload.doc_kind === 'DELIVERY_NOTE' ? payload.header.no || '' : '';
+      const today = todayIso();
+      let defaultNo = generateDocNumber('INV-B');
+      if (docType === 'out') {
+        const allInvoicesOut: Invoice[] = await window.api.listInvoices('out');
+        defaultNo = generateInvoiceKeluarNumber(allInvoicesOut, today);
+      }
       setEditingId(null);
       setIsLunas(false);
       setDeliveryNoteRefs(parseDeliveryNoteRefs(initialDnNo));
       const importedDraft: Invoice = {
-        no: generateDocNumber(docType === 'out' ? 'INV-J' : 'INV-B'),
-        tgl: todayIso(),
+        no: defaultNo,
+        tgl: today,
         type: docType,
         order_no: payload.doc_kind === 'ORDER' ? payload.header.no || '' : payload.header.order_no || '',
         delivery_note_no: initialDnNo,
@@ -749,13 +764,20 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
     const isPaid = inv.fully_paid === 1 || inv.status === 'Lunas' || sisa <= 0.01;
     const isChecked = inv.id ? selectedIds.includes(inv.id) : false;
     const selectable = canSelectInvoice(inv);
+    const partnerName = inv.type === 'out' ? inv.customer_nama || '-' : inv.supplier_nama || '-';
+    const refSummary = [
+      inv.order_no ? `SO: ${inv.order_no}` : '',
+      inv.delivery_note_no ? `SJ: ${inv.delivery_note_no}` : '',
+    ]
+      .filter(Boolean)
+      .join(' Â· ');
 
     return (
       <tr
         key={inv.id}
-        className={`transition-colors ${isChecked ? 'bg-blue-50/70' : 'hover:bg-slate-50'}`}
+        className={`group transition-colors ${isChecked ? 'bg-blue-50/70' : 'hover:bg-slate-50'}`}
       >
-        <td className="w-10 px-3 py-3 text-center">
+        <td className="w-9 px-2.5 py-2.5 text-center">
           <input
             type="checkbox"
             checked={isChecked}
@@ -771,26 +793,48 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
             className="h-4 w-4 cursor-pointer rounded border-slate-300 text-blue-600 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-30"
           />
         </td>
-        <td className="px-4 py-3 whitespace-nowrap">
-          <div className="font-mono text-xs font-semibold text-slate-900">{inv.no}</div>
-          <div className="text-[11px] text-slate-400">
-            {inv.type === 'out' ? 'Piutang' : 'Hutang'}
-            {inv.order_no ? ` | Ref: ${inv.order_no}` : ''}
-            {inv.delivery_note_no ? ` | SJ: ${inv.delivery_note_no}` : ''}
+        <td className="px-3 py-2.5">
+          <div className="flex items-center gap-1.5">
+            <span className="font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">
+              {inv.no}
+            </span>
+            <span
+              className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                inv.type === 'out'
+                  ? 'bg-blue-50 text-blue-700'
+                  : 'bg-indigo-50 text-indigo-700'
+              }`}
+            >
+              {inv.type === 'out' ? 'Out' : 'In'}
+            </span>
           </div>
+          {refSummary && (
+            <div
+              title={refSummary}
+              className="mt-0.5 max-w-[200px] truncate text-[11px] text-slate-400"
+            >
+              {refSummary}
+            </div>
+          )}
         </td>
-        <td className="px-4 py-3 whitespace-nowrap text-slate-600">{inv.tgl}</td>
+        <td className="px-2.5 py-2.5 whitespace-nowrap text-xs text-slate-600">{inv.tgl}</td>
         {!hidePartnerColumn && (
-          <td className="px-4 py-3 font-medium text-slate-800">
-            {inv.type === 'out' ? inv.customer_nama || '-' : inv.supplier_nama || '-'}
+          <td className="px-3 py-2.5">
+            <div title={partnerName} className="max-w-[175px] truncate text-xs font-medium text-slate-800">
+              {partnerName}
+            </div>
           </td>
         )}
-        <td className="px-4 py-3 whitespace-nowrap text-right font-semibold text-slate-900">{formatRupiah(grand)}</td>
-        <td className="px-4 py-3 whitespace-nowrap text-right text-emerald-700">{formatRupiah(inv.paid)}</td>
-        <td className="px-4 py-3 whitespace-nowrap text-right font-bold text-rose-600">{formatRupiah(sisa)}</td>
-        <td className="px-4 py-3 whitespace-nowrap">
+        <td className="px-2.5 py-2.5 whitespace-nowrap text-right font-semibold tabular-nums text-xs text-slate-900">
+          {formatRupiah(grand)}
+        </td>
+        <td className="px-2.5 py-2.5 whitespace-nowrap text-right tabular-nums text-xs text-emerald-700">
+          {formatRupiah(inv.paid)}
+        </td>
+        <td className="px-2.5 py-2.5 whitespace-nowrap text-right">
+          <div className="font-bold tabular-nums text-xs text-rose-600">{formatRupiah(sisa)}</div>
           <span
-            className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+            className={`mt-0.5 inline-flex items-center rounded-full px-2 py-0.2 text-[10px] font-semibold ${
               inv.status === 'Lunas'
                 ? 'bg-emerald-100 text-emerald-700'
                 : inv.status === 'Cicil'
@@ -801,32 +845,46 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
             {inv.status}
           </span>
         </td>
-        <td className="px-4 py-3 text-right whitespace-nowrap space-x-1">
-          {!isPaid && onPayInvoices && (
-            <button
-              onClick={() => triggerPayForInvoices([inv])}
-              title={inv.type === 'out' ? 'Terima Pelunasan Piutang Ini' : 'Bayar Hutang Invoice Ini'}
-              className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
-            >
-              <Wallet className="h-3.5 w-3.5" />
-              Bayar
-            </button>
-          )}
-          {inv.type === 'out' && (
-            <button
-              onClick={() => setPreviewId(inv.id!)}
-              title="Cetak / Preview Faktur Penjualan"
-              className="p-1.5 text-slate-600 hover:text-blue-600"
-            >
-              <Printer className="h-4 w-4" />
-            </button>
-          )}
-          <button onClick={() => openEdit(inv.id!)} title="Edit" className="p-1.5 text-slate-600 hover:text-amber-600">
-            <Edit2 className="h-4 w-4" />
-          </button>
-          <button onClick={() => handleDelete(inv.id!)} title="Hapus" className="p-1.5 text-slate-600 hover:text-rose-600">
-            <Trash2 className="h-4 w-4" />
-          </button>
+        <td
+          className={`sticky right-0 w-12 px-2.5 py-2.5 text-center whitespace-nowrap transition-colors ${
+            isChecked ? 'bg-blue-50/95' : 'bg-white group-hover:bg-slate-50'
+          }`}
+        >
+          <RowActionMenu
+            items={[
+              {
+                label: inv.type === 'out' ? 'Terima Pelunasan' : 'Bayar Hutang',
+                icon: <Wallet className="h-3.5 w-3.5" />,
+                variant: 'emerald',
+                hidden: isPaid || !onPayInvoices,
+                onClick: () => triggerPayForInvoices([inv]),
+              },
+              {
+                label: 'Cetak Faktur',
+                icon: <Printer className="h-3.5 w-3.5" />,
+                hidden: inv.type !== 'out',
+                onClick: () => setPreviewTarget({ id: inv.id!, docType: 'INVOICE' }),
+              },
+              {
+                label: 'Cetak Faktur Ongkir',
+                icon: <Truck className="h-3.5 w-3.5" />,
+                variant: 'amber',
+                hidden: !(inv.type === 'out' && Number(inv.ongkir || 0) > 0),
+                onClick: () => setPreviewTarget({ id: inv.id!, docType: 'INVOICE_ONGKIR' }),
+              },
+              {
+                label: 'Edit Invoice',
+                icon: <Edit2 className="h-3.5 w-3.5" />,
+                onClick: () => openEdit(inv.id!),
+              },
+              {
+                label: 'Hapus Invoice',
+                icon: <Trash2 className="h-3.5 w-3.5" />,
+                variant: 'danger',
+                onClick: () => handleDelete(inv.id!),
+              },
+            ]}
+          />
         </td>
       </tr>
     );
@@ -975,29 +1033,29 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-600">
                 <tr>
-                  <th className="w-10 px-3 py-3 text-center whitespace-nowrap">Pilih</th>
+                  <th className="w-9 px-2.5 py-2.5 text-center whitespace-nowrap">Pilih</th>
                   <SortableTh
                     label="No. Invoice"
                     sortKey="no"
                     sortConfig={sortConfig}
                     onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
-                    className="whitespace-nowrap"
+                    className="px-3 py-2.5 whitespace-nowrap"
                   />
                   <SortableTh
                     label="Tanggal"
                     sortKey="tgl"
                     sortConfig={sortConfig}
                     onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
-                    className="whitespace-nowrap"
+                    className="px-2.5 py-2.5 whitespace-nowrap"
                   />
-                  <th className="px-4 py-3">Partner</th>
+                  <th className="px-3 py-2.5">Partner</th>
                   <SortableTh
                     label="Total + Ongkir"
                     sortKey="grand"
                     sortConfig={sortConfig}
                     onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
                     align="right"
-                    className="whitespace-nowrap"
+                    className="px-2.5 py-2.5 whitespace-nowrap"
                   />
                   <SortableTh
                     label="Terbayar"
@@ -1005,24 +1063,23 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
                     sortConfig={sortConfig}
                     onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
                     align="right"
-                    className="whitespace-nowrap"
+                    className="px-2.5 py-2.5 whitespace-nowrap"
                   />
                   <SortableTh
-                    label="Sisa Tagihan"
+                    label="Sisa & Status"
                     sortKey="sisa"
                     sortConfig={sortConfig}
                     onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
                     align="right"
-                    className="whitespace-nowrap"
+                    className="px-2.5 py-2.5 whitespace-nowrap"
                   />
-                  <th className="px-4 py-3 whitespace-nowrap">Status</th>
-                  <th className="px-4 py-3 text-right whitespace-nowrap">Aksi</th>
+                  <th className="sticky right-0 bg-slate-50 px-2.5 py-2.5 text-right whitespace-nowrap">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {paginatedFlatInvoices.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="px-4 py-8 text-center text-slate-400">
+                    <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
                       Tidak ada dokumen Invoice yang sesuai dengan filter.
                     </td>
                   </tr>
@@ -1157,20 +1214,20 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
                       <table className="w-full text-left text-sm">
                         <thead className="border-b border-slate-100 bg-slate-50/50 text-[11px] font-semibold uppercase text-slate-500">
                           <tr>
-                            <th className="w-10 px-3 py-2.5 text-center whitespace-nowrap">Pilih</th>
+                            <th className="w-9 px-2.5 py-2.5 text-center whitespace-nowrap">Pilih</th>
                             <SortableTh
                               label="No. Invoice"
                               sortKey="no"
                               sortConfig={sortConfig}
                               onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
-                              className="py-2.5 whitespace-nowrap"
+                              className="px-3 py-2.5 whitespace-nowrap"
                             />
                             <SortableTh
                               label="Tanggal"
                               sortKey="tgl"
                               sortConfig={sortConfig}
                               onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
-                              className="py-2.5 whitespace-nowrap"
+                              className="px-2.5 py-2.5 whitespace-nowrap"
                             />
                             <SortableTh
                               label="Total + Ongkir"
@@ -1178,7 +1235,7 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
                               sortConfig={sortConfig}
                               onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
                               align="right"
-                              className="py-2.5 whitespace-nowrap"
+                              className="px-2.5 py-2.5 whitespace-nowrap"
                             />
                             <SortableTh
                               label="Terbayar"
@@ -1186,18 +1243,17 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
                               sortConfig={sortConfig}
                               onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
                               align="right"
-                              className="py-2.5 whitespace-nowrap"
+                              className="px-2.5 py-2.5 whitespace-nowrap"
                             />
                             <SortableTh
-                              label="Sisa Tagihan"
+                              label="Sisa & Status"
                               sortKey="sisa"
                               sortConfig={sortConfig}
                               onSort={(k) => setSortConfig((prev) => toggleSort(prev, k))}
                               align="right"
-                              className="py-2.5 whitespace-nowrap"
+                              className="px-2.5 py-2.5 whitespace-nowrap"
                             />
-                            <th className="px-4 py-2.5 whitespace-nowrap">Status</th>
-                            <th className="px-4 py-2.5 text-right whitespace-nowrap">Aksi</th>
+                            <th className="sticky right-0 bg-slate-50 px-2.5 py-2.5 text-right whitespace-nowrap">Aksi</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
@@ -1519,8 +1575,12 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
         </div>
       )}
 
-      {previewId !== null && (
-        <PdfPreviewModal docType="INVOICE" docId={previewId} onClose={() => setPreviewId(null)} />
+      {previewTarget !== null && (
+        <PdfPreviewModal
+          docType={previewTarget.docType}
+          docId={previewTarget.id}
+          onClose={() => setPreviewTarget(null)}
+        />
       )}
     </div>
   );

@@ -13,16 +13,35 @@ export interface AppRelease {
   changes: ReleaseNoteItem[];
 }
 
-export const APP_VERSION = '1.0.4';
+export const APP_VERSION = '1.0.5';
 export const APP_NAME = 'PCS-ERP';
 
 export const APP_RELEASES: AppRelease[] = [
+  {
+    version: '1.0.5',
+    date: '30 November 2026',
+    codename: 'Penyederhanaan Tabel & Menu Aksi Terpadu',
+    schemaVersion: 11,
+    isCurrent: true,
+    summary:
+      'Pembaruan antarmuka tabel transaksi (Invoice, Orders, dan Surat Jalan) agar lebih ringkas dan lega, dengan menyatukan seluruh tombol aksi per baris ke dalam menu titik tiga (â‹®) berbasis React Portal.',
+    changes: [
+      {
+        type: 'improvement',
+        text: 'Menu Aksi Titik Tiga (â‹®) Terpadu: Seluruh aksi baris (Terima Pelunasan/Bayar Hutang, Cetak Faktur, Cetak Faktur Ongkir, Edit, Transfer JSON ke Finance, dan Hapus) kini terpusat pada satu tombol menu titik tiga yang melayang di layer teratas tanpa terpotong atau tertimpa baris lain.',
+      },
+      {
+        type: 'improvement',
+        text: 'Tata Letak Kolom Tabel Lebih Lega & Rapi: Penggabungan badge status di bawah Sisa Tagihan pada halaman Invoice, ringkasan jenis dokumen (PO/SO & Masuk/Keluar) pada kolom nomor dokumen, pemotongan otomatis teks panjang dengan tooltip, serta perataan angka tabular (tabular-nums).',
+      },
+    ],
+  },
   {
     version: '1.0.4',
     date: '27 November 2026',
     codename: 'PPN Dinamis pada Cetak Invoice Dot Matrix',
     schemaVersion: 11,
-    isCurrent: true,
+    isCurrent: false,
     summary:
       'Perbaikan minor pada template cetak Faktur Penjualan Dot Matrix (INVOICE_DOT) untuk menampilkan baris PPN dengan persentase dinamis sesuai masing-masing invoice.',
     changes: [
