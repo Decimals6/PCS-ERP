@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, Printer, Share2, Edit2, Trash2, X } from 'lucide-react';
+import { Plus, Printer, Share2, Edit2, Trash2, X, Search, Filter } from 'lucide-react';
 import { Barang, Customer, DocType, Order, OrderDetail, Supplier } from '../../shared/types';
 import { formatRupiah, generateDocNumber, generateSalesOrderNumber, todayIso } from '../utils/format';
 import { PdfPreviewModal } from '../components/PdfPreviewModal';
@@ -11,6 +11,8 @@ import { useAppDialog } from '../components/AppDialogProvider';
 export const OrdersPage: React.FC = () => {
   const { showConfirm, showAlert } = useAppDialog();
   const [filterType, setFilterType] = useState<'all' | 'in' | 'out'>('all');
+  const [filterPartnerKey, setFilterPartnerKey] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortConfig, setSortConfig] = useState<SortConfig<'no' | 'tgl' | 'dpp' | 'total'> | null>({
     key: 'tgl',
     direction: 'desc',
@@ -60,10 +62,59 @@ export const OrdersPage: React.FC = () => {
     loadData();
   }, [filterType]);
 
+  const partnerFilterOptions = useMemo(() => {
+    const opts: Array<{ value: string; label: string; sublabel?: string; searchText: string }> = [
+      { value: '', label: '-- Semua Customer / Supplier --', searchText: 'semua all' },
+    ];
+    if (filterType === 'all' || filterType === 'out') {
+      for (const c of customerList) {
+        opts.push({
+          value: `out-${c.id}`,
+          label: `${filterType === 'all' ? '[Customer] ' : ''}${c.kode ? `[${c.kode}] ` : ''}${c.nama}`,
+          sublabel: [c.telepon, c.alamat].filter(Boolean).join(' | ') || undefined,
+          searchText: `customer ${c.kode || ''} ${c.nama} ${c.telepon || ''}`,
+        });
+      }
+    }
+    if (filterType === 'all' || filterType === 'in') {
+      for (const s of supplierList) {
+        opts.push({
+          value: `in-${s.id}`,
+          label: `${filterType === 'all' ? '[Supplier] ' : ''}${s.kode ? `[${s.kode}] ` : ''}${s.nama}`,
+          sublabel: [s.telepon, s.alamat].filter(Boolean).join(' | ') || undefined,
+          searchText: `supplier ${s.kode || ''} ${s.nama} ${s.telepon || ''}`,
+        });
+      }
+    }
+    return opts;
+  }, [filterType, customerList, supplierList]);
+
   const sortedOrders = useMemo(() => {
-    if (!sortConfig) return orders;
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = orders.filter((o) => {
+      if (filterPartnerKey) {
+        const orderKey = o.type === 'out' ? `out-${o.cust_id ?? 0}` : `in-${o.supp_id ?? 0}`;
+        if (orderKey !== filterPartnerKey) return false;
+      }
+      if (!q) return true;
+      const haystack = [
+        o.no,
+        o.tgl,
+        o.type === 'in' ? 'po purchase order masuk' : 'so sales order keluar',
+        o.customer_nama,
+        o.supplier_nama,
+        o.po_subject,
+        o.deldate,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+
+    if (!sortConfig) return filtered;
     const factor = sortConfig.direction === 'asc' ? 1 : -1;
-    return [...orders].sort((a, b) => {
+    return [...filtered].sort((a, b) => {
       let cmp = 0;
       switch (sortConfig.key) {
         case 'no':
@@ -238,22 +289,73 @@ export const OrdersPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex gap-2">
-        {[
-          { id: 'all', label: 'Semua Dokumen' },
-          { id: 'in', label: 'Purchase Order (PO / Masuk)' },
-          { id: 'out', label: 'Sales Order (SO / Keluar)' },
-        ].map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setFilterType(t.id as any)}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
-              filterType === t.id ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {[
+            { id: 'all', label: 'Semua Dokumen' },
+            { id: 'in', label: 'Purchase Order (PO / Masuk)' },
+            { id: 'out', label: 'Sales Order (SO / Keluar)' },
+          ].map((t) => (
+            <button
+              key={t.id}
+              onClick={() => {
+                setFilterType(t.id as any);
+                setFilterPartnerKey('');
+              }}
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
+                filterType === t.id ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+        <div className="relative min-w-[240px] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari no. PO/SO, nama customer/supplier, tanggal, atau perihal..."
+            className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-9 pr-8 text-sm focus:border-blue-500 focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              title="Hapus pencarian"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        <div className="flex min-w-[240px] flex-1 items-center gap-2">
+          <Filter className="h-4 w-4 flex-shrink-0 text-slate-400" />
+          <div className="flex-1">
+            <SearchableSelect
+              compact
+              options={partnerFilterOptions}
+              value={filterPartnerKey}
+              onChange={(val) => setFilterPartnerKey(String(val || ''))}
+              placeholder="-- Filter Customer / Supplier --"
+              searchPlaceholder="Cari nama atau kode Customer / Supplier..."
+            />
+          </div>
+          {filterPartnerKey && (
+            <button
+              type="button"
+              onClick={() => setFilterPartnerKey('')}
+              className="rounded-md border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+            >
+              Reset
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -299,7 +401,9 @@ export const OrdersPage: React.FC = () => {
               {sortedOrders.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
-                    Belum ada dokumen PO / SO.
+                    {searchQuery || filterPartnerKey
+                      ? 'Tidak ada dokumen PO / SO yang cocok dengan pencarian atau filter.'
+                      : 'Belum ada dokumen PO / SO.'}
                   </td>
                 </tr>
               ) : (

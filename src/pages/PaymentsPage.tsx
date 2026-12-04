@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, Edit2, Trash2, X, Wand2, Filter } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, Wand2, Filter, Search } from 'lucide-react';
 import {
   Customer,
   Invoice,
@@ -27,6 +27,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({
   const { showConfirm, showAlert } = useAppDialog();
   const [filterType, setFilterType] = useState<'all' | 'in' | 'out'>('all');
   const [filterPartnerKey, setFilterPartnerKey] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
 
@@ -68,7 +69,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [filterType, filterPartnerKey]);
+  }, [filterType, filterPartnerKey, searchQuery]);
 
   const fetchPartnerInvoicesForForm = async (
     payType: 'in' | 'out',
@@ -408,12 +409,28 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({
   }, [filterType, customerList, supplierList]);
 
   const filteredPayments = useMemo(() => {
-    if (!filterPartnerKey) return payments;
+    const q = searchQuery.trim().toLowerCase();
     return payments.filter((p) => {
-      const key = p.type === 'in' ? `in-${p.cust_id ?? 0}` : `out-${p.supp_id ?? 0}`;
-      return key === filterPartnerKey;
+      if (filterPartnerKey) {
+        const key = p.type === 'in' ? `in-${p.cust_id ?? 0}` : `out-${p.supp_id ?? 0}`;
+        if (key !== filterPartnerKey) return false;
+      }
+      if (!q) return true;
+      const haystack = [
+        p.no,
+        p.tgl,
+        p.customer_nama,
+        p.supplier_nama,
+        p.keterangan,
+        p.deduction_note,
+        p.type === 'in' ? 'piutang masuk in' : 'hutang keluar out',
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
     });
-  }, [payments, filterPartnerKey]);
+  }, [payments, filterPartnerKey, searchQuery]);
 
   const paginatedPayments = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
@@ -471,8 +488,31 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({
             </button>
           ))}
         </div>
+      </div>
 
-        <div className="flex w-full items-center gap-2 sm:w-80">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+        <div className="relative min-w-[240px] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari no. bukti, partner, keterangan..."
+            className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-9 pr-8 text-sm focus:border-blue-500 focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              title="Hapus pencarian"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        <div className="flex min-w-[240px] flex-1 items-center gap-2">
           <Filter className="h-4 w-4 flex-shrink-0 text-slate-400" />
           <div className="flex-1">
             <SearchableSelect
@@ -488,7 +528,7 @@ export const PaymentsPage: React.FC<PaymentsPageProps> = ({
             <button
               type="button"
               onClick={() => setFilterPartnerKey('')}
-              className="rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+              className="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
             >
               Reset
             </button>

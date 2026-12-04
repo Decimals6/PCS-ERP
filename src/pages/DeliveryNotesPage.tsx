@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, Printer, Share2, Edit2, Trash2, X } from 'lucide-react';
+import { Plus, Printer, Share2, Edit2, Trash2, X, Search } from 'lucide-react';
 import { Barang, Customer, DeliveryNote, DeliveryNoteDetail, Order } from '../../shared/types';
 import { generateDocNumber, generateSuratJalanKeluarNumber, todayIso } from '../utils/format';
 import { PdfPreviewModal } from '../components/PdfPreviewModal';
@@ -11,6 +11,8 @@ import { useAppDialog } from '../components/AppDialogProvider';
 export const DeliveryNotesPage: React.FC = () => {
   const { showConfirm, showAlert } = useAppDialog();
   const [filterType, setFilterType] = useState<'all' | 'in' | 'out'>('all');
+  const [filterRef, setFilterRef] = useState<'all' | 'with_ref' | 'no_ref'>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortConfig, setSortConfig] = useState<SortConfig<'no' | 'tgl'> | null>({
     key: 'tgl',
     direction: 'desc',
@@ -51,10 +53,41 @@ export const DeliveryNotesPage: React.FC = () => {
     loadData();
   }, [filterType]);
 
+  const orderByNoMap = useMemo(() => {
+    const map = new Map<string, Order>();
+    for (const o of orders) {
+      if (o.no) map.set(o.no, o);
+    }
+    return map;
+  }, [orders]);
+
   const sortedNotes = useMemo(() => {
-    if (!sortConfig) return notes;
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = notes.filter((n) => {
+      const hasRef = Boolean(n.order_no && n.order_no.trim() !== '');
+      if (filterRef === 'with_ref' && !hasRef) return false;
+      if (filterRef === 'no_ref' && hasRef) return false;
+      if (!q) return true;
+      const linkedOrder = n.order_no ? orderByNoMap.get(n.order_no) : undefined;
+      const haystack = [
+        n.no,
+        n.tgl,
+        n.order_no,
+        n.alamat_tujuan,
+        n.keterangan,
+        n.type === 'in' ? 'masuk in' : 'keluar out',
+        linkedOrder?.customer_nama,
+        linkedOrder?.supplier_nama,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+
+    if (!sortConfig) return filtered;
     const factor = sortConfig.direction === 'asc' ? 1 : -1;
-    return [...notes].sort((a, b) => {
+    return [...filtered].sort((a, b) => {
       let cmp = 0;
       switch (sortConfig.key) {
         case 'no':
@@ -240,22 +273,60 @@ export const DeliveryNotesPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex gap-2">
-        {[
-          { id: 'all', label: 'Semua Surat Jalan' },
-          { id: 'in', label: 'SJ Masuk (In)' },
-          { id: 'out', label: 'SJ Keluar (Out)' },
-        ].map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setFilterType(t.id as any)}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
-              filterType === t.id ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'
-            }`}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {[
+            { id: 'all', label: 'Semua Surat Jalan' },
+            { id: 'in', label: 'SJ Masuk (In)' },
+            { id: 'out', label: 'SJ Keluar (Out)' },
+          ].map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setFilterType(t.id as any)}
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
+                filterType === t.id ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+        <div className="relative min-w-[240px] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari no. SJ, ref. PO/SO, customer/supplier, alamat tujuan, atau keterangan..."
+            className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-9 pr-8 text-sm focus:border-blue-500 focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              title="Hapus pencarian"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        <div className="w-full sm:w-auto sm:min-w-[170px]">
+          <select
+            value={filterRef}
+            onChange={(e) => setFilterRef(e.target.value as 'all' | 'with_ref' | 'no_ref')}
+            aria-label="Filter Referensi PO/SO"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none"
           >
-            {t.label}
-          </button>
-        ))}
+            <option value="all">Semua Referensi</option>
+            <option value="with_ref">Dengan Ref. PO/SO</option>
+            <option value="no_ref">Tanpa Ref. PO/SO</option>
+          </select>
+        </div>
       </div>
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -287,7 +358,9 @@ export const DeliveryNotesPage: React.FC = () => {
               {sortedNotes.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
-                    Belum ada data Surat Jalan.
+                    {searchQuery || filterRef !== 'all'
+                      ? 'Tidak ada data Surat Jalan yang cocok dengan pencarian atau filter.'
+                      : 'Belum ada data Surat Jalan.'}
                   </td>
                 </tr>
               ) : (

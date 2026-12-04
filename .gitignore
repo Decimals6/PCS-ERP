@@ -17,6 +17,7 @@ release/
 npm-debug.log*
 .env
 .env.local
+.agent/
 
 # OS & Editor Artifacts
 .DS_Store

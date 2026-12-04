@@ -15,6 +15,7 @@ import {
   Wallet,
   Filter,
   Truck,
+  Search,
 } from 'lucide-react';
 import {
   Barang,
@@ -187,6 +188,7 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
   const [filterType, setFilterType] = useState<'all' | 'in' | 'out'>('all');
   const [filterPartnerKey, setFilterPartnerKey] = useState<string>('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'unpaid' | 'paid'>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortConfig, setSortConfig] = useState<SortConfig<'no' | 'tgl' | 'grand' | 'paid' | 'sisa'> | null>({
     key: 'tgl',
     direction: 'desc',
@@ -258,7 +260,7 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
   // Reset halaman & seleksi jika filter berubah
   useEffect(() => {
     setCurrentPage(1);
-  }, [filterType, filterPartnerKey, filterStatus, viewMode, sortConfig]);
+  }, [filterType, filterPartnerKey, filterStatus, searchQuery, viewMode, sortConfig]);
 
   // Filter opsi partner sesuai tab jenis invoice yang aktif
   const partnerFilterOptions = useMemo(() => {
@@ -288,8 +290,9 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
     return opts;
   }, [filterType, customerList, supplierList]);
 
-  // Terapkan filter Partner & Status di sisi UI
+  // Terapkan filter Partner, Status & Search di sisi UI
   const filteredInvoices = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     const filtered = invoices.filter((inv) => {
       if (filterPartnerKey) {
         const invKey = inv.type === 'out' ? `out-${inv.cust_id ?? 0}` : `in-${inv.supp_id ?? 0}`;
@@ -300,6 +303,22 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
       const isPaid = inv.fully_paid === 1 || inv.status === 'Lunas' || sisa <= 0.01;
       if (filterStatus === 'unpaid' && isPaid) return false;
       if (filterStatus === 'paid' && !isPaid) return false;
+      if (q) {
+        const haystack = [
+          inv.no,
+          inv.tgl,
+          inv.order_no,
+          inv.delivery_note_no,
+          inv.customer_nama,
+          inv.supplier_nama,
+          inv.status,
+          inv.type === 'out' ? 'out penjualan piutang' : 'in pembelian hutang',
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
       return true;
     });
 
@@ -337,7 +356,7 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
       }
       return cmp * factor;
     });
-  }, [invoices, filterPartnerKey, filterStatus, sortConfig]);
+  }, [invoices, filterPartnerKey, filterStatus, searchQuery, sortConfig]);
 
   // Kelompokkan per Customer / Supplier untuk mode Layered List
   const partnerGroups = useMemo<PartnerGroup[]>(() => {
@@ -973,9 +992,30 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
         </div>
       </div>
 
-      {/* Sub-Filter: Customer/Supplier & Status Tagihan */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:grid-cols-12">
-        <div className="flex items-center gap-2 sm:col-span-6">
+      {/* Sub-Filter: Search, Customer/Supplier & Status Tagihan */}
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+        <div className="relative min-w-[240px] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari no. invoice, PO/SO, SJ, atau partner..."
+            className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-9 pr-8 text-sm focus:border-blue-500 focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              title="Hapus pencarian"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        <div className="flex min-w-[240px] flex-1 items-center gap-2">
           <Filter className="h-4 w-4 flex-shrink-0 text-slate-400" />
           <div className="flex-1">
             <SearchableSelect
@@ -1004,25 +1044,17 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:col-span-6">
-          {[
-            { id: 'all', label: 'Semua Status' },
-            { id: 'unpaid', label: 'Belum Lunas & Cicil' },
-            { id: 'paid', label: 'Sudah Lunas' },
-          ].map((st) => (
-            <button
-              key={st.id}
-              type="button"
-              onClick={() => setFilterStatus(st.id as any)}
-              className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                filterStatus === st.id
-                  ? 'bg-slate-800 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              {st.label}
-            </button>
-          ))}
+        <div className="w-full sm:w-auto sm:min-w-[180px]">
+          <select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value as 'all' | 'unpaid' | 'paid')}
+            aria-label="Filter Status Invoice"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none"
+          >
+            <option value="all">Semua Status</option>
+            <option value="unpaid">Belum Lunas &amp; Cicil</option>
+            <option value="paid">Sudah Lunas</option>
+          </select>
         </div>
       </div>
 

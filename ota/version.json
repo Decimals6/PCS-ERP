@@ -1,7 +1,7 @@
 {
-  "version": "1.0.5",
-  "releaseDate": "30 November 2026",
-  "notes": "Penyederhanaan tabel transaksi dan menu aksi titik tiga terpadu",
+  "version": "1.0.6",
+  "releaseDate": "4 Desember 2026",
+  "notes": "Pencarian Global & Filter Dinamis Transaksi",
   "bundleUrl": "https://raw.githubusercontent.com/Decimals6/PCS-ERP/main/ota/app-bundle.zip",
-  "sha256": "9344b0291607b541ac1ac0e25f4396646b54ddb07460e8a10f40f3679d5950e2"
+  "sha256": "1b7979094c9779f19f914618f3e3f1fdc2646800da3947647937a84b3ef10fbc"
 }

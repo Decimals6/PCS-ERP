@@ -355,9 +355,10 @@ export const MutasiBarangPage: React.FC = () => {
       </div>
 
       {/* Filter Bar */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm md:grid-cols-12">
-        <div className="md:col-span-4">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+        <div className="min-w-[220px] flex-1">
           <SearchableSelect
+            compact
             options={filterBarangOptions}
             value={selectedBarangId}
             onChange={(val) => setSelectedBarangId(String(val))}
@@ -366,22 +367,32 @@ export const MutasiBarangPage: React.FC = () => {
           />
         </div>
 
-        <div className="relative md:col-span-4">
+        <div className="relative min-w-[220px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari sumber dokumen, barang, keterangan..."
-            className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-9 pr-8 text-sm focus:border-blue-500 focus:outline-none"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              title="Hapus pencarian"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
-        <div className="md:col-span-2">
+        <div className="w-full sm:w-auto sm:min-w-[140px]">
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as 'all' | 'in' | 'out')}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none"
           >
             <option value="all">Semua Jenis</option>
             <option value="in">Masuk (+)</option>
@@ -389,11 +400,11 @@ export const MutasiBarangPage: React.FC = () => {
           </select>
         </div>
 
-        <div className="md:col-span-2">
+        <div className="w-full sm:w-auto sm:min-w-[175px]">
           <select
             value={originFilter}
             onChange={(e) => setOriginFilter(e.target.value as 'all' | 'manual' | 'auto')}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none"
           >
             <option value="all">Semua Sumber</option>
             <option value="manual">Mutasi Manual</option>

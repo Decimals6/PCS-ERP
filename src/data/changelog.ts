@@ -13,16 +13,39 @@ export interface AppRelease {
   changes: ReleaseNoteItem[];
 }
 
-export const APP_VERSION = '1.0.5';
+export const APP_VERSION = '1.0.6';
 export const APP_NAME = 'PCS-ERP';
 
 export const APP_RELEASES: AppRelease[] = [
+  {
+    version: '1.0.6',
+    date: '4 Desember 2026',
+    codename: 'Pencarian Global & Filter Dinamis Transaksi',
+    schemaVersion: 11,
+    isCurrent: true,
+    summary:
+      'Penambahan fitur pencarian global dan filter dinamis di seluruh halaman transaksi utama (Orders, Surat Jalan, Invoices, dan Pelunasan) dengan tata letak responsif.',
+    changes: [
+      {
+        type: 'feature',
+        text: 'Pencarian Global di Semua Modul Transaksi: Kini tersedia kolom pencarian cepat pada halaman Orders (PO/SO), Surat Jalan, Invoices, dan Pelunasan untuk mencari nomor dokumen, tanggal, referensi PO/SO/SJ, nama Customer/Supplier, alamat tujuan, maupun keterangan.',
+      },
+      {
+        type: 'feature',
+        text: 'Filter Partner & Referensi Tambahan: Penambahan filter Customer/Supplier pada halaman Orders (PO/SO) serta filter status referensi PO/SO pada halaman Surat Jalan.',
+      },
+      {
+        type: 'improvement',
+        text: 'Tata Letak Filter Responsif & Dinamis: Penyeragaman bar pencarian dan filter menggunakan layout flex-wrap yang adaptif di berbagai ukuran layar serta penyederhanaan kontrol filter status/referensi agar tetap sejajar rapi.',
+      },
+    ],
+  },
   {
     version: '1.0.5',
     date: '30 November 2026',
     codename: 'Penyederhanaan Tabel & Menu Aksi Terpadu',
     schemaVersion: 11,
-    isCurrent: true,
+    isCurrent: false,
     summary:
       'Pembaruan antarmuka tabel transaksi (Invoice, Orders, dan Surat Jalan) agar lebih ringkas dan lega, dengan menyatukan seluruh tombol aksi per baris ke dalam menu titik tiga (â‹®) berbasis React Portal.',
     changes: [
