@@ -243,9 +243,11 @@ body { font-family: Arial, Helvetica, sans-serif; font-size: 11.5px; color: #000
 .ship-label { font-weight: 600; margin-bottom: 2px; }
 .ship-addr { white-space: pre-line; text-transform: uppercase; margin-bottom: 12px; }
 .po-line { font-weight: 600; }
-table.items { width: 100%; border-collapse: collapse; margin-bottom: 20px; border: 1.5px solid #000000; }
+table.items { width: 100%; border-collapse: collapse; margin-bottom: 12px; border: 1.5px solid #000000; }
 table.items th { border: 1px solid #000000; padding: 6px 8px; font-weight: 700; font-size: 11.5px; text-align: center; background: #f8fafc; }
 table.items td { border: 1px solid #000000; padding: 6px 8px; font-size: 11.5px; vertical-align: top; }
+.sj-note { margin-bottom: 14px; font-size: 11.5px; white-space: pre-line; }
+.sj-note-lbl { font-weight: 600; }
 .text-center { text-align: center; }
 .text-right { text-align: right; }
 .signatures { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 24px; padding: 0 18px; }
@@ -287,6 +289,8 @@ table.items td { border: 1px solid #000000; padding: 6px 8px; font-size: 11.5px;
   <tbody>{{items_rows_sj_pdf}}</tbody>
 </table>
 
+<div class="sj-note"><span class="sj-note-lbl">Keterangan / Ekspedisi :</span> {{keterangan}}</div>
+
 <div class="signatures">
   <div class="sig-col"><div>Hormat kami</div><div class="sig-space"></div></div>
   <div class="sig-col"><div>Driver</div><div class="sig-space"></div></div>
@@ -313,10 +317,11 @@ body { font-family: Arial, Helvetica, sans-serif; font-size: 11.5px; font-weight
 .meta-table td.sep { width: 14px; }
 .ship-label { margin-bottom: 1px; }
 .ship-addr { white-space: pre-line; text-transform: uppercase; margin-bottom: 10px; }
-table.items { width: 100%; border-collapse: collapse; margin-bottom: 10px; border: 1.5px solid #000000; }
+table.items { width: 100%; border-collapse: collapse; margin-bottom: 6px; border: 1.5px solid #000000; }
 table.items th { border: 1px solid #000000; padding: 3px 6px; font-weight: 700; font-size: 11.5px; text-align: center; vertical-align: middle; }
 table.items td { border-left: 1px solid #000000; border-right: 1px solid #000000; padding: 4px 7px; font-size: 11.5px; font-weight: 600; vertical-align: top; }
-table.items tr.spacer-row td { height: 64px; }
+table.items tr.spacer-row td { height: 52px; }
+.sj-note { margin-bottom: 6px; font-size: 11.5px; font-weight: 600; white-space: pre-line; }
 .text-center { text-align: center; }
 .text-right { text-align: right; }
 .signatures { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 8px; padding: 0 24px; }
@@ -360,6 +365,8 @@ table.items tr.spacer-row td { height: 64px; }
     <tr class="spacer-row"><td></td><td></td><td></td><td></td></tr>
   </tbody>
 </table>
+
+<div class="sj-note">Keterangan / Ekspedisi : {{keterangan}}</div>
 
 <div class="signatures">
   <div class="sig-col">Hormat kami</div>

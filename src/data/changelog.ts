@@ -13,16 +13,35 @@ export interface AppRelease {
   changes: ReleaseNoteItem[];
 }
 
-export const APP_VERSION = '1.0.6';
+export const APP_VERSION = '1.0.7';
 export const APP_NAME = 'PCS-ERP';
 
 export const APP_RELEASES: AppRelease[] = [
+  {
+    version: '1.0.7',
+    date: '7 Desember 2026',
+    codename: 'Keterangan Surat Jalan pada Template Cetak',
+    schemaVersion: 13,
+    isCurrent: true,
+    summary:
+      'Penambahan tampilan Keterangan / Ekspedisi Surat Jalan secara keseluruhan pada template cetak Surat Jalan PDF & Dot Matrix.',
+    changes: [
+      {
+        type: 'improvement',
+        text: 'Keterangan Surat Jalan di Cetak PDF & Dot Matrix: Menampilkan informasi Keterangan / Ekspedisi Surat Jalan secara keseluruhan pada template cetak SJ dan SJ_DOT (kolom keterangan per item pada tabel tetap dipertahankan).',
+      },
+      {
+        type: 'database',
+        text: 'Migrasi skema database lokal SQLite v13 untuk memperbarui template cetak SJ dan SJ_DOT.',
+      },
+    ],
+  },
   {
     version: '1.0.6',
     date: '4 Desember 2026',
     codename: 'Pencarian Global & Filter Dinamis Transaksi',
     schemaVersion: 11,
-    isCurrent: true,
+    isCurrent: false,
     summary:
       'Penambahan fitur pencarian global dan filter dinamis di seluruh halaman transaksi utama (Orders, Surat Jalan, Invoices, dan Pelunasan) dengan tata letak responsif.',
     changes: [

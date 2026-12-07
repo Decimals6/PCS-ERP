@@ -1,7 +1,7 @@
 import { getDb, queryOne, queryAll, execute, saveDatabase } from './database';
 import { DEFAULT_PDF_TEMPLATES } from './defaultTemplates';
 
-const LATEST_SCHEMA_VERSION = 12;
+const LATEST_SCHEMA_VERSION = 13;
 
 function addColumnIfNotExists(table: string, column: string, definition: string): void {
   const cols = queryAll<{ name: string }>(`PRAGMA table_info(${table})`);
@@ -63,6 +63,10 @@ export function runMigrations(): void {
 
   if (currentVersion < 12) {
     migrateToV12();
+  }
+
+  if (currentVersion < 13) {
+    migrateToV13();
   }
 
   if (currentVersion < LATEST_SCHEMA_VERSION) {
@@ -482,6 +486,20 @@ function migrateToV12(): void {
           false
         );
       }
+    }
+  }
+}
+
+function migrateToV13(): void {
+  const now = new Date().toISOString();
+  for (const docType of ['SJ', 'SJ_DOT'] as const) {
+    const seed = DEFAULT_PDF_TEMPLATES.find((t) => t.doc_type === docType);
+    if (seed) {
+      execute(
+        'UPDATE pdf_templates SET name = ?, html_content = ?, css_content = ?, updated_at = ? WHERE doc_type = ?',
+        [seed.name, seed.html_content, seed.css_content, now, docType],
+        false
+      );
     }
   }
 }

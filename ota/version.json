@@ -1,7 +1,7 @@
 {
-  "version": "1.0.6",
-  "releaseDate": "4 Desember 2026",
-  "notes": "Pencarian Global & Filter Dinamis Transaksi",
+  "version": "1.0.7",
+  "releaseDate": "7 Desember 2026",
+  "notes": "Pembaruan aplikasi PCS-ERP v1.0.7",
   "bundleUrl": "https://raw.githubusercontent.com/Decimals6/PCS-ERP/main/ota/app-bundle.zip",
-  "sha256": "1b7979094c9779f19f914618f3e3f1fdc2646800da3947647937a84b3ef10fbc"
+  "sha256": "b6a65483d5245450b4f9998edb87a5fc35475e49ee2585096fbdb05d8c30e5d7"
 }
