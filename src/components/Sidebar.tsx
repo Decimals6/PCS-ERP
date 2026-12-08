@@ -5,6 +5,7 @@ import {
   ShoppingCart,
   Truck,
   PackageCheck,
+  ClipboardCheck,
   ArrowLeftRight,
   FileText,
   Wallet,
@@ -22,6 +23,7 @@ export type NavPage =
   | 'orders'
   | 'delivery_notes'
   | 'samples'
+  | 'tanda_terima'
   | 'mutasi'
   | 'invoices'
   | 'payments'
@@ -84,6 +86,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
       id: 'samples',
       label: 'Sample Barang',
       icon: <PackageCheck className="h-4 w-4" />,
+      visible: showGudang,
+      badge: 'Mode 1',
+    },
+    {
+      id: 'tanda_terima',
+      label: 'Tanda Terima (TT)',
+      icon: <ClipboardCheck className="h-4 w-4" />,
       visible: showGudang,
       badge: 'Mode 1',
     },

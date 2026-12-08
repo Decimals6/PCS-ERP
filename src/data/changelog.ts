@@ -13,16 +13,39 @@ export interface AppRelease {
   changes: ReleaseNoteItem[];
 }
 
-export const APP_VERSION = '1.0.7';
+export const APP_VERSION = '1.0.8';
 export const APP_NAME = 'PCS-ERP';
 
 export const APP_RELEASES: AppRelease[] = [
+  {
+    version: '1.0.8',
+    date: '8 Desember 2026',
+    codename: 'Modul Tanda Terima (TT) & Keterangan Detail Item',
+    schemaVersion: 15,
+    isCurrent: true,
+    summary:
+      'Penambahan modul standalone Tanda Terima (TT) tanpa memengaruhi stok barang serta dukungan keterangan per baris detail item pada PO/SO, Surat Jalan, dan Invoice.',
+    changes: [
+      {
+        type: 'feature',
+        text: 'Modul Tanda Terima (TT): Halaman baru pada mode Gudang & Semua untuk mencatat dokumen serah-terima atau konfirmasi khusus (servis/reset, pengembalian unit, terbitan internal, dll.) dengan nomor otomatis format 001/PCS-TT/XII/2026, detail item opsional (0 atau >= 1 baris), pratinjau/cetak PDF, serta dukungan export ke Excel (.xlsx) & CSV.',
+      },
+      {
+        type: 'feature',
+        text: 'Keterangan Detail Item (PO/SO, Surat Jalan, Invoice): Setiap baris barang kini mendukung input keterangan opsional yang otomatis diteruskan dari PO/SO -> Surat Jalan -> Invoice (termasuk transfer JSON) dan tampil pada template cetak PDF & Dot Matrix.',
+      },
+      {
+        type: 'database',
+        text: 'Migrasi skema database lokal SQLite v14 (tabel tanda_terima, tanda_terima_details, serta template cetak TT) dan v15 (penambahan kolom keterangan pada order_details, delivery_note_details, dan invoice_details).',
+      },
+    ],
+  },
   {
     version: '1.0.7',
     date: '7 Desember 2026',
     codename: 'Keterangan Surat Jalan pada Template Cetak',
     schemaVersion: 13,
-    isCurrent: true,
+    isCurrent: false,
     summary:
       'Penambahan tampilan Keterangan / Ekspedisi Surat Jalan secara keseluruhan pada template cetak Surat Jalan PDF & Dot Matrix.',
     changes: [

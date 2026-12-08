@@ -8,6 +8,7 @@ import { runMigrations } from '../db/migrations';
 import { DEFAULT_PDF_TEMPLATES } from '../db/defaultTemplates';
 import { AppSettings, DocType, PdfTemplate } from '../../shared/types';
 import { getOrderById, getOrderByNo, getDeliveryNoteById, getSampleById } from './orderDeliveryService';
+import { getTandaTerimaById } from './tandaTerimaService';
 import { getInvoiceById } from './invoicePaymentService';
 
 // ==================== SETTINGS & TEMPLATES ====================
@@ -262,14 +263,18 @@ export function buildDocumentHtml(docType: DocType, docId: number): { html: stri
     const dppNet = Math.max(0, Number(order.dpp || 0) - Number(order.diskon || 0));
     const ppnNominal = dppNet * (Number(order.ppn || 0) / 100);
     const itemsRows = (order.details || [])
-      .map(
-        (d, idx) => `<tr><td class="text-center">${idx + 1}</td><td>${escapeHtml(d.barang_kode || '-')} ${d.part_number ? '/ ' + escapeHtml(d.part_number) : ''}</td><td>${escapeHtml(d.barang_nama || '-')}</td><td class="text-right">${d.qty}</td><td>${escapeHtml(d.satuan)}</td><td class="text-right">${formatRupiah(d.price)}</td><td class="text-right">${formatRupiah(d.subtotal)}</td></tr>`
-      )
+      .map((d, idx) => {
+        const ketText = String(d.keterangan || '').trim();
+        const ketHtml = ketText
+          ? `<div style="font-size:10.5px;color:#334155;white-space:pre-line;margin-top:2px;">${escapeHtml(ketText)}</div>`
+          : '';
+        return `<tr><td class="text-center">${idx + 1}</td><td>${escapeHtml(d.barang_kode || '-')} ${d.part_number ? '/ ' + escapeHtml(d.part_number) : ''}</td><td><div>${escapeHtml(d.barang_nama || '-')}</div>${ketHtml}</td><td class="text-right">${d.qty}</td><td>${escapeHtml(d.satuan)}</td><td class="text-right">${formatRupiah(d.price)}</td><td class="text-right">${formatRupiah(d.subtotal)}</td></tr>`;
+      })
       .join('');
 
     const itemsRowsPoPdf = (order.details || [])
       .map((d, idx) => {
-        const specText = String(d.barang_keterangan || '').trim();
+        const specText = String(d.keterangan || '').trim() || String(d.barang_keterangan || '').trim();
         const specHtml = specText ? `<div class="item-spec">${escapeHtml(specText)}</div>` : '';
         return `<tr>
           <td class="item-cell text-center">${idx + 1}</td>
@@ -338,13 +343,13 @@ export function buildDocumentHtml(docType: DocType, docId: number): { html: stri
 
     const itemsRowsSjPdf = (dn.details || [])
       .map(
-        (d, idx) => `<tr><td class="text-center">${idx + 1}</td><td class="text-center">${formatQtyDot(d.qty_sent)} ${escapeHtml(formatSatuanSj(d.barang_satuan))}</td><td>${escapeHtml(d.barang_nama || '-')}</td><td></td></tr>`
+        (d, idx) => `<tr><td class="text-center">${idx + 1}</td><td class="text-center">${formatQtyDot(d.qty_sent)} ${escapeHtml(formatSatuanSj(d.barang_satuan))}</td><td>${escapeHtml(d.barang_nama || '-')}</td><td>${escapeHtml(d.keterangan || '')}</td></tr>`
       )
       .join('');
 
     const itemsRowsSjDot = (dn.details || [])
       .map(
-        (d, idx) => `<tr><td class="text-center">${idx + 1}</td><td class="text-center">${formatQtyDot(d.qty_sent)} ${escapeHtml(formatSatuanSj(d.barang_satuan))}</td><td>${escapeHtml(d.barang_nama || '-')}</td><td></td></tr>`
+        (d, idx) => `<tr><td class="text-center">${idx + 1}</td><td class="text-center">${formatQtyDot(d.qty_sent)} ${escapeHtml(formatSatuanSj(d.barang_satuan))}</td><td>${escapeHtml(d.barang_nama || '-')}</td><td>${escapeHtml(d.keterangan || '')}</td></tr>`
       )
       .join('');
 
@@ -406,21 +411,33 @@ export function buildDocumentHtml(docType: DocType, docId: number): { html: stri
           : null;
 
     const itemsRows = (inv.details || [])
-      .map(
-        (d, idx) => `<tr><td class="text-center">${idx + 1}</td><td>${escapeHtml(d.barang_kode || '-')} ${d.part_number ? '/ ' + escapeHtml(d.part_number) : ''}</td><td>${escapeHtml(d.barang_nama || '-')}</td><td class="text-right">${d.qty}</td><td>${escapeHtml(d.satuan)}</td><td class="text-right">${formatRupiah(d.price)}</td><td class="text-right">${formatRupiah(d.subtotal)}</td></tr>`
-      )
+      .map((d, idx) => {
+        const ketText = String(d.keterangan || '').trim();
+        const ketHtml = ketText
+          ? `<div style="font-size:10.5px;color:#334155;white-space:pre-line;margin-top:2px;">${escapeHtml(ketText)}</div>`
+          : '';
+        return `<tr><td class="text-center">${idx + 1}</td><td>${escapeHtml(d.barang_kode || '-')} ${d.part_number ? '/ ' + escapeHtml(d.part_number) : ''}</td><td><div>${escapeHtml(d.barang_nama || '-')}</div>${ketHtml}</td><td class="text-right">${d.qty}</td><td>${escapeHtml(d.satuan)}</td><td class="text-right">${formatRupiah(d.price)}</td><td class="text-right">${formatRupiah(d.subtotal)}</td></tr>`;
+      })
       .join('');
 
     const itemsRowsPdf = (inv.details || [])
-      .map(
-        (d, idx) => `<tr><td class="text-center">${idx + 1}</td><td>${escapeHtml(d.barang_nama || '-')}</td><td class="text-right">${formatQtyPdf(d.qty)}</td><td class="text-right">${formatPlainNumber(d.price, 2)}</td><td class="text-right">${formatPlainNumber(d.subtotal, 0)}</td></tr>`
-      )
+      .map((d, idx) => {
+        const ketText = String(d.keterangan || '').trim();
+        const ketHtml = ketText
+          ? `<div style="font-size:10.5px;white-space:pre-line;margin-top:2px;">${escapeHtml(ketText)}</div>`
+          : '';
+        return `<tr><td class="text-center">${idx + 1}</td><td><div>${escapeHtml(d.barang_nama || '-')}</div>${ketHtml}</td><td class="text-right">${formatQtyPdf(d.qty)}</td><td class="text-right">${formatPlainNumber(d.price, 2)}</td><td class="text-right">${formatPlainNumber(d.subtotal, 0)}</td></tr>`;
+      })
       .join('');
 
     const itemsRowsDot = (inv.details || [])
-      .map(
-        (d, idx) => `<tr><td class="text-center">${idx + 1}</td><td>${escapeHtml(d.barang_nama || '-')}</td><td class="text-center">${formatQtyDot(d.qty)}</td><td class="text-right">${formatPlainNumber(d.price, 2)}</td><td class="text-right">${formatPlainNumber(d.subtotal, 0)}</td></tr>`
-      )
+      .map((d, idx) => {
+        const ketText = String(d.keterangan || '').trim();
+        const ketHtml = ketText
+          ? `<div style="font-size:10.5px;white-space:pre-line;margin-top:1px;">${escapeHtml(ketText)}</div>`
+          : '';
+        return `<tr><td class="text-center">${idx + 1}</td><td><div>${escapeHtml(d.barang_nama || '-')}</div>${ketHtml}</td><td class="text-center">${formatQtyDot(d.qty)}</td><td class="text-right">${formatPlainNumber(d.price, 2)}</td><td class="text-right">${formatPlainNumber(d.subtotal, 0)}</td></tr>`;
+      })
       .join('');
 
     const ongkirRowsPdf = `<tr><td class="text-center">1</td><td>Ongkos Kirim</td><td class="text-right">${formatQtyPdf(1)}</td><td class="text-right">${formatPlainNumber(ongkirVal, 2)}</td><td class="text-right">${formatPlainNumber(ongkirVal, 0)}</td></tr>`;
@@ -505,6 +522,75 @@ export function buildDocumentHtml(docType: DocType, docId: number): { html: stri
       penerima_nama: escapeHtml(penerimaNama),
       keterangan: escapeHtml(sp.keterangan || 'SAMPLE UNTUK CUSTOMER'),
       sample_items_lines: sampleItemsLines,
+    };
+  } else if (docType === 'TT') {
+    const tt = getTandaTerimaById(docId);
+    if (!tt) throw new Error('Dokumen Tanda Terima tidak ditemukan.');
+    defaultFilename = `TT_${tt.no_tt.replace(/[^a-zA-Z0-9-_]/g, '_')}.pdf`;
+
+    const kategoriMap: Record<string, string> = {
+      servis_reset: 'Servis / Reset Unit',
+      pengembalian_unit: 'Pengembalian Unit',
+      konfirmasi_terima: 'Konfirmasi Terima',
+      terbitan_internal: 'Terbitan Internal',
+      lainnya: 'Lainnya',
+    };
+    const sifatMap: Record<string, string> = {
+      standar: 'Standar',
+      terbitan_internal: 'Terbitan Internal / Khusus',
+    };
+
+    const partnerDisplay = tt.partner_nama || tt.partner_master_nama || '-';
+    const partnerAlamat = tt.partner_master_alamat || '-';
+    const partnerTelepon = tt.partner_master_telepon || '-';
+    const details = tt.details || [];
+
+    let ttItemsSection = '';
+    if (details.length > 0) {
+      const rowsHtml = details
+        .map((d, idx) => {
+          const qtyStr = `${formatPlainNumber(d.qty, 2)} ${escapeHtml(d.satuan || 'Unit')}`;
+          const itemTitle = escapeHtml(d.nama_item || d.barang_nama || '-');
+          const kodePart = [d.barang_kode, d.part_number].filter(Boolean).join(' / ');
+          const itemLabel = kodePart ? `${itemTitle} (${escapeHtml(kodePart)})` : itemTitle;
+          const catatan = escapeHtml(d.catatan_item || '-');
+          return `<tr>
+            <td class="text-center">${idx + 1}</td>
+            <td class="text-center">${qtyStr}</td>
+            <td>${itemLabel}</td>
+            <td>${catatan}</td>
+          </tr>`;
+        })
+        .join('');
+
+      ttItemsSection = `<table class="items">
+  <thead>
+    <tr>
+      <th style="width: 48px;">NO</th>
+      <th style="width: 115px;">JUMLAH</th>
+      <th>NAMA ITEM / BARANG</th>
+      <th style="width: 190px;">CATATAN / SERIAL</th>
+    </tr>
+  </thead>
+  <tbody>${rowsHtml}</tbody>
+</table>`;
+    }
+
+    vars = {
+      ...vars,
+      no_tt: escapeHtml(tt.no_tt),
+      tgl: escapeHtml(tt.tgl),
+      tgl_long: escapeHtml(formatLongDate(tt.tgl)),
+      partner_display: escapeHtml(partnerDisplay),
+      partner_alamat: escapeHtml(partnerAlamat),
+      partner_telepon: escapeHtml(partnerTelepon),
+      kategori_label: escapeHtml(kategoriMap[tt.kategori] || tt.kategori || '-'),
+      sifat_label: escapeHtml(sifatMap[tt.sifat_dokumen] || tt.sifat_dokumen || '-'),
+      no_referensi_display: escapeHtml(tt.no_referensi || '-'),
+      keterangan: escapeHtml(tt.keterangan || '-'),
+      penyerah_display: escapeHtml(tt.penyerah_nama || '( .............................. )'),
+      penerima_display: escapeHtml(tt.penerima_nama || '( .............................. )'),
+      tt_items_section: ttItemsSection,
     };
   }
 

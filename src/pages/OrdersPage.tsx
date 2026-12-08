@@ -172,7 +172,7 @@ export const OrdersPage: React.FC = () => {
       total: 0,
       deldate: today,
       po_subject: 'Label Barcode & Carbon Ribbon',
-      details: [{ barang_id: barangList[0]?.id || 0, qty: 1, qty_sent: 0, price: 0, satuan: barangList[0]?.satuan || 'PCS', subtotal: 0 }],
+      details: [{ barang_id: barangList[0]?.id || 0, qty: 1, qty_sent: 0, price: 0, satuan: barangList[0]?.satuan || 'PCS', subtotal: 0, keterangan: '' }],
     };
     setForm(recalcTotals(initial));
     setModalOpen(true);
@@ -201,7 +201,7 @@ export const OrdersPage: React.FC = () => {
     const b = barangList[0];
     const nextDetails = [
       ...(form.details || []),
-      { barang_id: b?.id || 0, qty: 1, qty_sent: 0, price: 0, satuan: b?.satuan || 'PCS', subtotal: 0 },
+      { barang_id: b?.id || 0, qty: 1, qty_sent: 0, price: 0, satuan: b?.satuan || 'PCS', subtotal: 0, keterangan: '' },
     ];
     setForm(recalcTotals({ ...form, details: nextDetails }));
   };
@@ -587,7 +587,7 @@ export const OrdersPage: React.FC = () => {
                     <tbody className="divide-y">
                       {(form.details || []).map((item, idx) => (
                         <tr key={idx}>
-                          <td className="p-2">
+                          <td className="p-2 space-y-1.5">
                             <SearchableSelect
                               compact
                               options={barangOptions}
@@ -595,6 +595,13 @@ export const OrdersPage: React.FC = () => {
                               onChange={(val) => updateItem(idx, { barang_id: Number(val) })}
                               placeholder="-- Pilih Barang --"
                               searchPlaceholder="Cari nama / kode / part no..."
+                            />
+                            <input
+                              type="text"
+                              value={item.keterangan || ''}
+                              onChange={(e) => updateItem(idx, { keterangan: e.target.value })}
+                              placeholder="Keterangan item (opsional)..."
+                              className="w-full rounded border border-slate-200 px-2 py-1 text-[11px] text-slate-600 focus:border-blue-500 focus:outline-none"
                             />
                           </td>
                           <td className="p-2">

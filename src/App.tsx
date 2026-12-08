@@ -8,6 +8,7 @@ import { OrdersPage } from './pages/OrdersPage';
 import { DeliveryNotesPage } from './pages/DeliveryNotesPage';
 import { MutasiBarangPage } from './pages/MutasiBarangPage';
 import { SamplesPage } from './pages/SamplesPage';
+import { TandaTerimaPage } from './pages/TandaTerimaPage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { PaymentsPage } from './pages/PaymentsPage';
 import { BackupExportPage } from './pages/BackupExportPage';
@@ -56,7 +57,11 @@ export default function App() {
       setActivePage('dashboard');
     } else if (
       mode === 'mode_2_finance' &&
-      (activePage === 'orders' || activePage === 'delivery_notes' || activePage === 'samples' || activePage === 'mutasi')
+      (activePage === 'orders' ||
+        activePage === 'delivery_notes' ||
+        activePage === 'samples' ||
+        activePage === 'tanda_terima' ||
+        activePage === 'mutasi')
     ) {
       setActivePage('dashboard');
     }
@@ -117,6 +122,7 @@ export default function App() {
           {activePage === 'orders' && <OrdersPage key={`orders-${dataRevision}`} />}
           {activePage === 'delivery_notes' && <DeliveryNotesPage key={`dn-${dataRevision}`} />}
           {activePage === 'samples' && <SamplesPage key={`samples-${dataRevision}`} />}
+          {activePage === 'tanda_terima' && <TandaTerimaPage key={`tt-${dataRevision}`} />}
           {activePage === 'mutasi' && <MutasiBarangPage key={`mutasi-${dataRevision}`} />}
           {activePage === 'invoices' && (
             <InvoicesPage

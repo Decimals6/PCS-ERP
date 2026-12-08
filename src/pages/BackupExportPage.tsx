@@ -68,6 +68,13 @@ const DATASET_OPTIONS: DatasetOption[] = [
     hasDateFilter: true,
   },
   {
+    key: 'tanda_terima',
+    label: 'Tanda Terima (TT)',
+    description: 'Dokumen serah-terima & konfirmasi khusus standalone beserta rincian item opsional',
+    group: 'gudang',
+    hasDateFilter: true,
+  },
+  {
     key: 'mutasi',
     label: 'Mutasi Stok Barang',
     description: 'Log pergerakan stok masuk/keluar, stok sebelum & sesudah',

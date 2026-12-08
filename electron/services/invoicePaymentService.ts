@@ -148,9 +148,9 @@ export function createInvoice(data: Invoice): Invoice {
       const price = Number(item.price || 0);
       const subtotal = qty * price;
       execute(
-        `INSERT INTO invoice_details (invoice_id, barang_id, qty, satuan, price, subtotal)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-        [newId, item.barang_id, qty, item.satuan || 'PCS', price, subtotal],
+        `INSERT INTO invoice_details (invoice_id, barang_id, qty, satuan, price, subtotal, keterangan)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [newId, item.barang_id, qty, item.satuan || 'PCS', price, subtotal, String(item.keterangan || '').trim()],
         false
       );
     }
@@ -220,9 +220,9 @@ export function updateInvoice(id: number, data: Invoice): Invoice {
       const price = Number(item.price || 0);
       const subtotal = qty * price;
       execute(
-        `INSERT INTO invoice_details (invoice_id, barang_id, qty, satuan, price, subtotal)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-        [id, item.barang_id, qty, item.satuan || 'PCS', price, subtotal],
+        `INSERT INTO invoice_details (invoice_id, barang_id, qty, satuan, price, subtotal, keterangan)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [id, item.barang_id, qty, item.satuan || 'PCS', price, subtotal, String(item.keterangan || '').trim()],
         false
       );
     }

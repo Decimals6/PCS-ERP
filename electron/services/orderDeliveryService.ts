@@ -104,9 +104,9 @@ export function createOrder(data: Order): Order {
       const price = Number(item.price || 0);
       const subtotal = qty * price;
       execute(
-        `INSERT INTO order_details (order_id, barang_id, qty, qty_sent, price, satuan, subtotal)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [newId, item.barang_id, qty, Number(item.qty_sent || 0), price, item.satuan || 'PCS', subtotal],
+        `INSERT INTO order_details (order_id, barang_id, qty, qty_sent, price, satuan, subtotal, keterangan)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [newId, item.barang_id, qty, Number(item.qty_sent || 0), price, item.satuan || 'PCS', subtotal, String(item.keterangan || '').trim()],
         false
       );
     }
@@ -160,9 +160,9 @@ export function updateOrder(id: number, data: Order): Order {
       const subtotal = qty * price;
       const preservedSent = item.id && sentById.has(item.id) ? sentById.get(item.id)! : Number(item.qty_sent || 0);
       execute(
-        `INSERT INTO order_details (order_id, barang_id, qty, qty_sent, price, satuan, subtotal)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [id, item.barang_id, qty, preservedSent, price, item.satuan || 'PCS', subtotal],
+        `INSERT INTO order_details (order_id, barang_id, qty, qty_sent, price, satuan, subtotal, keterangan)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [id, item.barang_id, qty, preservedSent, price, item.satuan || 'PCS', subtotal, String(item.keterangan || '').trim()],
         false
       );
     }
@@ -232,6 +232,7 @@ export function getDeliveryNoteForInvoice(no: string): DeliveryNoteForInvoiceRes
       qty: Number(d.qty_sent || 0),
       satuan: matchedOrderDetail?.satuan || d.barang_satuan || 'PCS',
       price: matchedOrderDetail ? Number(matchedOrderDetail.price || 0) : 0,
+      keterangan: d.keterangan || matchedOrderDetail?.keterangan || '',
     };
   });
 
@@ -360,9 +361,9 @@ function applyDeliveryEffects(dnId: number, data: DeliveryNote): void {
     affectedBarangIds.add(item.barang_id);
 
     execute(
-      `INSERT INTO delivery_note_details (delivery_note_id, order_detail_id, barang_id, qty_sent)
-       VALUES (?, ?, ?, ?)`,
-      [dnId, item.order_detail_id ?? null, item.barang_id, qtySent],
+      `INSERT INTO delivery_note_details (delivery_note_id, order_detail_id, barang_id, qty_sent, keterangan)
+       VALUES (?, ?, ?, ?, ?)`,
+      [dnId, item.order_detail_id ?? null, item.barang_id, qtySent, String(item.keterangan || '').trim()],
       false
     );
 
@@ -977,6 +978,7 @@ export function buildTransferPayload(
         qty: d.qty,
         price: d.price,
         subtotal: d.subtotal,
+        keterangan: d.keterangan || '',
       })),
     };
   }
@@ -1002,6 +1004,7 @@ export function buildTransferPayload(
       part_number: d.part_number || '',
       satuan: d.barang_satuan || 'PCS',
       qty: d.qty_sent,
+      keterangan: d.keterangan || '',
     })),
   };
 }

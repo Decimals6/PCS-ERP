@@ -1,7 +1,7 @@
 import { getDb, queryOne, queryAll, execute, saveDatabase } from './database';
 import { DEFAULT_PDF_TEMPLATES } from './defaultTemplates';
 
-const LATEST_SCHEMA_VERSION = 13;
+const LATEST_SCHEMA_VERSION = 15;
 
 function addColumnIfNotExists(table: string, column: string, definition: string): void {
   const cols = queryAll<{ name: string }>(`PRAGMA table_info(${table})`);
@@ -67,6 +67,14 @@ export function runMigrations(): void {
 
   if (currentVersion < 13) {
     migrateToV13();
+  }
+
+  if (currentVersion < 14) {
+    migrateToV14();
+  }
+
+  if (currentVersion < 15) {
+    migrateToV15();
   }
 
   if (currentVersion < LATEST_SCHEMA_VERSION) {
@@ -502,5 +510,61 @@ function migrateToV13(): void {
       );
     }
   }
+}
+
+function migrateToV14(): void {
+  const db = getDb();
+  db.run(`
+    CREATE TABLE IF NOT EXISTS tanda_terima (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      no_tt TEXT UNIQUE NOT NULL,
+      tgl TEXT NOT NULL,
+      kategori TEXT NOT NULL DEFAULT 'konfirmasi_terima',
+      sifat_dokumen TEXT NOT NULL DEFAULT 'standar',
+      partner_type TEXT NOT NULL DEFAULT 'none',
+      partner_id INTEGER,
+      partner_nama TEXT,
+      no_referensi TEXT,
+      keterangan TEXT,
+      penerima_nama TEXT,
+      penyerah_nama TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS tanda_terima_details (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      tanda_terima_id INTEGER NOT NULL,
+      barang_id INTEGER,
+      nama_item TEXT NOT NULL,
+      qty REAL NOT NULL DEFAULT 1,
+      satuan TEXT NOT NULL DEFAULT 'Unit',
+      catatan_item TEXT,
+      FOREIGN KEY (tanda_terima_id) REFERENCES tanda_terima(id) ON DELETE CASCADE,
+      FOREIGN KEY (barang_id) REFERENCES barang(id) ON DELETE SET NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_tanda_terima_tgl ON tanda_terima(tgl);
+    CREATE INDEX IF NOT EXISTS idx_tanda_terima_details_tt_id ON tanda_terima_details(tanda_terima_id);
+  `);
+
+  const now = new Date().toISOString();
+  const ttSeed = DEFAULT_PDF_TEMPLATES.find((t) => t.doc_type === 'TT');
+  if (ttSeed) {
+    const existing = queryOne('SELECT id FROM pdf_templates WHERE doc_type = ?', ['TT']);
+    if (!existing) {
+      execute(
+        'INSERT INTO pdf_templates (doc_type, name, html_content, css_content, updated_at) VALUES (?, ?, ?, ?, ?)',
+        [ttSeed.doc_type, ttSeed.name, ttSeed.html_content, ttSeed.css_content, now],
+        false
+      );
+    }
+  }
+}
+
+function migrateToV15(): void {
+  addColumnIfNotExists('order_details', 'keterangan', "TEXT NOT NULL DEFAULT ''");
+  addColumnIfNotExists('delivery_note_details', 'keterangan', "TEXT NOT NULL DEFAULT ''");
+  addColumnIfNotExists('invoice_details', 'keterangan', "TEXT NOT NULL DEFAULT ''");
 }
 

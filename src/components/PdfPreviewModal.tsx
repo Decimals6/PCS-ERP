@@ -95,7 +95,9 @@ export const PdfPreviewModal: React.FC<PdfPreviewModalProps> = ({ docType, docId
                   ? 'Pratinjau Cetak Faktur Ongkir'
                   : isSjMode
                     ? 'Pratinjau Cetak Surat Jalan'
-                    : `Pratinjau Cetak Dokumen (${activeDocType})`}
+                    : activeDocType === 'TT'
+                      ? 'Pratinjau Cetak Tanda Terima'
+                      : `Pratinjau Cetak Dokumen (${activeDocType})`}
             </h2>
           </div>
 

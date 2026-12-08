@@ -518,7 +518,7 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
       paid: 0,
       fully_paid: null,
       status: 'Belum Lunas',
-      details: [{ barang_id: barangList[0]?.id || 0, qty: 1, satuan: barangList[0]?.satuan || 'PCS', price: 0, subtotal: 0 }],
+      details: [{ barang_id: barangList[0]?.id || 0, qty: 1, satuan: barangList[0]?.satuan || 'PCS', price: 0, subtotal: 0, keterangan: '' }],
     };
     setForm(recalcTotals(initial, false));
     setModalOpen(true);
@@ -611,6 +611,7 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
           satuan: it.satuan || 'PCS',
           price: Number(it.price || 0),
           subtotal: Number(it.qty || 0) * Number(it.price || 0),
+          keterangan: it.keterangan || '',
         }));
 
         updated = { ...updated, details: [...currentDetails, ...incomingDetails] };
@@ -656,6 +657,7 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
           satuan: it.satuan || matchedBarang?.satuan || 'PCS',
           price,
           subtotal: qty * price,
+          keterangan: it.keterangan || '',
         };
       });
 
@@ -714,7 +716,7 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
         ...form,
         details: [
           ...(form.details || []),
-          { barang_id: b?.id || 0, qty: 1, satuan: b?.satuan || 'PCS', price: 0, subtotal: 0 },
+          { barang_id: b?.id || 0, qty: 1, satuan: b?.satuan || 'PCS', price: 0, subtotal: 0, keterangan: '' },
         ],
       })
     );
@@ -1499,7 +1501,7 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
                     <tbody className="divide-y">
                       {(form.details || []).map((item, idx) => (
                         <tr key={idx}>
-                          <td className="p-2">
+                          <td className="p-2 space-y-1.5">
                             <SearchableSelect
                               compact
                               options={barangOptions}
@@ -1507,6 +1509,13 @@ export const InvoicesPage: React.FC<InvoicesPageProps> = ({ onPayInvoices, onDat
                               onChange={(val) => updateItem(idx, { barang_id: Number(val) })}
                               placeholder="-- Pilih Barang --"
                               searchPlaceholder="Cari nama / kode / part no..."
+                            />
+                            <input
+                              type="text"
+                              value={item.keterangan || ''}
+                              onChange={(e) => updateItem(idx, { keterangan: e.target.value })}
+                              placeholder="Keterangan item (opsional)..."
+                              className="w-full rounded border border-slate-200 px-2 py-1 text-[11px] text-slate-600 focus:border-blue-500 focus:outline-none"
                             />
                           </td>
                           <td className="p-2">

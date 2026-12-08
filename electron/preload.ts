@@ -14,6 +14,7 @@ import {
   RebuildMutasiResult,
   Sample,
   Supplier,
+  TandaTerima,
   TransferDocumentPayload,
 } from '../shared/types';
 
@@ -70,6 +71,14 @@ const api = {
   createSample: (data: Sample) => ipcRenderer.invoke('sample:create', data),
   updateSample: (id: number, data: Sample) => ipcRenderer.invoke('sample:update', id, data),
   deleteSample: (id: number) => ipcRenderer.invoke('sample:delete', id),
+
+  // Tanda Terima (TT)
+  listTandaTerima: () => ipcRenderer.invoke('tt:list') as Promise<TandaTerima[]>,
+  getTandaTerimaById: (id: number) => ipcRenderer.invoke('tt:getById', id) as Promise<TandaTerima | null>,
+  getNextTandaTerimaNo: (tgl?: string) => ipcRenderer.invoke('tt:nextNo', tgl) as Promise<string>,
+  createTandaTerima: (data: TandaTerima) => ipcRenderer.invoke('tt:create', data) as Promise<TandaTerima>,
+  updateTandaTerima: (id: number, data: TandaTerima) => ipcRenderer.invoke('tt:update', id, data) as Promise<TandaTerima>,
+  deleteTandaTerima: (id: number) => ipcRenderer.invoke('tt:delete', id) as Promise<{ deleted: boolean }>,
 
   // Invoices
   listInvoices: (type?: 'in' | 'out') => ipcRenderer.invoke('invoice:list', type),

@@ -53,6 +53,7 @@ export function previewHumanBackupCounts(startDate?: string, endDate?: string): 
     sj_in: countOf(`SELECT COUNT(*) AS cnt FROM delivery_notes WHERE type = 'in'${dnFilter.sql}`, dnFilter.params),
     sj_out: countOf(`SELECT COUNT(*) AS cnt FROM delivery_notes WHERE type = 'out'${dnFilter.sql}`, dnFilter.params),
     sample: countOf(`SELECT COUNT(*) AS cnt FROM samples WHERE 1=1${dnFilter.sql}`, dnFilter.params),
+    tanda_terima: countOf(`SELECT COUNT(*) AS cnt FROM tanda_terima WHERE 1=1${dnFilter.sql}`, dnFilter.params),
     invoice_in: countOf(`SELECT COUNT(*) AS cnt FROM invoices WHERE type = 'in'${invFilter.sql}`, invFilter.params),
     invoice_out: countOf(`SELECT COUNT(*) AS cnt FROM invoices WHERE type = 'out'${invFilter.sql}`, invFilter.params),
     payment_in: countOf(`SELECT COUNT(*) AS cnt FROM payments WHERE type = 'in'${payFilter.sql}`, payFilter.params),
@@ -208,6 +209,64 @@ function fetchSamplesDataset(startDate?: string, endDate?: string): Record<strin
     Nama_Barang: r.barang_nama || '(Tidak ada detail item)',
     Qty_Sample: Number(r.qty || 0),
     Satuan: r.satuan || 'PCS',
+  }));
+}
+
+function fetchTandaTerimaDataset(startDate?: string, endDate?: string): Record<string, any>[] {
+  const filter = buildDateWhere('tt.tgl', startDate, endDate);
+  const rows = queryAll<any>(
+    `SELECT
+       tt.no_tt AS no_tt,
+       tt.tgl AS tgl,
+       tt.kategori AS kategori,
+       tt.sifat_dokumen AS sifat_dokumen,
+       tt.partner_type AS partner_type,
+       COALESCE(
+         NULLIF(tt.partner_nama, ''),
+         CASE
+           WHEN tt.partner_type = 'customer' THEN c.nama
+           WHEN tt.partner_type = 'supplier' THEN s.nama
+           ELSE NULL
+         END
+       ) AS partner_nama,
+       tt.no_referensi AS no_referensi,
+       tt.keterangan AS keterangan,
+       tt.penyerah_nama AS penyerah_nama,
+       tt.penerima_nama AS penerima_nama,
+       b.kode AS barang_kode,
+       b.part_number AS part_number,
+       ttd.nama_item AS nama_item,
+       ttd.qty AS qty,
+       ttd.satuan AS satuan,
+       ttd.catatan_item AS catatan_item
+     FROM tanda_terima tt
+     LEFT JOIN customer c ON tt.partner_type = 'customer' AND c.id = tt.partner_id
+     LEFT JOIN supplier s ON tt.partner_type = 'supplier' AND s.id = tt.partner_id
+     LEFT JOIN tanda_terima_details ttd ON ttd.tanda_terima_id = tt.id
+     LEFT JOIN barang b ON ttd.barang_id = b.id
+     WHERE 1=1${filter.sql}
+     ORDER BY tt.tgl ASC, tt.id ASC, ttd.id ASC`,
+    filter.params
+  );
+
+  return rows.map((r, idx) => ({
+    No_Urut: idx + 1,
+    No_TT: r.no_tt || '-',
+    Tanggal: r.tgl || '-',
+    Kategori: r.kategori || '-',
+    Sifat_Dokumen: r.sifat_dokumen || 'standar',
+    Jenis_Partner: r.partner_type || 'none',
+    Pihak_Terkait: r.partner_nama || '-',
+    No_Referensi: r.no_referensi || '-',
+    Keterangan: r.keterangan || '-',
+    Penyerah: r.penyerah_nama || '-',
+    Penerima: r.penerima_nama || '-',
+    Kode_Barang: r.barang_kode || '-',
+    Part_Number: r.part_number || '-',
+    Nama_Item: r.nama_item || '(Tanpa detail item)',
+    Qty: r.nama_item ? Number(r.qty || 0) : 0,
+    Satuan: r.nama_item ? r.satuan || 'Unit' : '-',
+    Catatan_Item: r.catatan_item || '-',
   }));
 }
 
@@ -450,6 +509,14 @@ function buildDatasetSpec(key: ExportDatasetKey, startDate?: string, endDate?: s
         fileSlug: 'Sample_Barang',
         label: 'Tanda Terima Sampel (SP)',
         rows: fetchSamplesDataset(startDate, endDate),
+      };
+    case 'tanda_terima':
+      return {
+        key,
+        sheetName: 'Tanda Terima (TT)',
+        fileSlug: 'Tanda_Terima',
+        label: 'Tanda Terima (TT)',
+        rows: fetchTandaTerimaDataset(startDate, endDate),
       };
     case 'invoice_in':
       return {

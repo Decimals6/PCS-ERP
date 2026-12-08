@@ -5,6 +5,7 @@ import { initDatabase, getDbPath } from './db/database';
 import { runMigrations } from './db/migrations';
 import * as masterService from './services/masterService';
 import * as orderDeliveryService from './services/orderDeliveryService';
+import * as tandaTerimaService from './services/tandaTerimaService';
 import * as invoicePaymentService from './services/invoicePaymentService';
 import * as pdfBackupService from './services/pdfBackupService';
 import * as exportBackupService from './services/exportBackupService';
@@ -95,6 +96,14 @@ function registerIpcHandlers(): void {
   ipcMain.handle('sample:create', (_e, data) => orderDeliveryService.createSample(data));
   ipcMain.handle('sample:update', (_e, id, data) => orderDeliveryService.updateSample(id, data));
   ipcMain.handle('sample:delete', (_e, id) => orderDeliveryService.deleteSample(id));
+
+  // Tanda Terima (TT)
+  ipcMain.handle('tt:list', () => tandaTerimaService.listTandaTerima());
+  ipcMain.handle('tt:getById', (_e, id) => tandaTerimaService.getTandaTerimaById(id));
+  ipcMain.handle('tt:nextNo', (_e, tgl?: string) => tandaTerimaService.getNextTandaTerimaNo(tgl));
+  ipcMain.handle('tt:create', (_e, data) => tandaTerimaService.createTandaTerima(data));
+  ipcMain.handle('tt:update', (_e, id, data) => tandaTerimaService.updateTandaTerima(id, data));
+  ipcMain.handle('tt:delete', (_e, id) => tandaTerimaService.deleteTandaTerima(id));
 
   // Invoices
   ipcMain.handle('invoice:list', (_e, type) => invoicePaymentService.listInvoices(type));

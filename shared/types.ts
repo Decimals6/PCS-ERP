@@ -4,7 +4,7 @@ export type InvoiceType = 'in' | 'out'; // 'in' = Hutang (Supplier), 'out' = Piu
 export type InvoiceStatus = 'Belum Lunas' | 'Cicil' | 'Lunas';
 export type PaymentType = 'in' | 'out'; // 'in' = Terima Pelunasan Piutang, 'out' = Bayar Hutang
 export type MutasiType = 'in' | 'out';
-export type DocType = 'PO' | 'SO' | 'SJ' | 'SJ_DOT' | 'INVOICE' | 'INVOICE_DOT' | 'INVOICE_ONGKIR' | 'INVOICE_ONGKIR_DOT' | 'SAMPLE';
+export type DocType = 'PO' | 'SO' | 'SJ' | 'SJ_DOT' | 'INVOICE' | 'INVOICE_DOT' | 'INVOICE_ONGKIR' | 'INVOICE_ONGKIR_DOT' | 'SAMPLE' | 'TT';
 export type AppMode = 'mode_1_gudang' | 'mode_2_finance' | 'all';
 
 // --- MASTER DATA ---
@@ -50,6 +50,7 @@ export interface OrderDetail {
   price: number;
   satuan: string;
   subtotal: number;
+  keterangan?: string;
   // Joined fields
   barang_kode?: string;
   barang_nama?: string;
@@ -84,6 +85,7 @@ export interface DeliveryNoteDetail {
   order_detail_id: number | null;
   barang_id: number;
   qty_sent: number;
+  keterangan?: string;
   // Joined fields
   barang_kode?: string;
   barang_nama?: string;
@@ -113,6 +115,7 @@ export interface DeliveryNoteForInvoiceResult {
     qty: number;
     satuan: string;
     price: number;
+    keterangan?: string;
   }>;
 }
 
@@ -125,6 +128,7 @@ export interface InvoiceDetail {
   satuan: string;
   price: number;
   subtotal: number;
+  keterangan?: string;
   // Joined fields
   barang_kode?: string;
   barang_nama?: string;
@@ -261,6 +265,53 @@ export interface Sample {
   details?: SampleBarang[];
 }
 
+// --- TRANSAKSI: TANDA TERIMA (TT) ---
+export type TandaTerimaKategori =
+  | 'servis_reset'
+  | 'pengembalian_unit'
+  | 'konfirmasi_terima'
+  | 'terbitan_internal'
+  | 'lainnya';
+
+export type TandaTerimaSifat = 'standar' | 'terbitan_internal';
+export type TandaTerimaPartnerType = 'customer' | 'supplier' | 'none';
+
+export interface TandaTerimaDetail {
+  id?: number;
+  tanda_terima_id?: number;
+  barang_id: number | null;
+  nama_item: string;
+  qty: number;
+  satuan: string;
+  catatan_item?: string | null;
+  // Joined fields
+  barang_kode?: string;
+  barang_nama?: string;
+  part_number?: string;
+}
+
+export interface TandaTerima {
+  id?: number;
+  no_tt: string;
+  tgl: string;
+  kategori: TandaTerimaKategori;
+  sifat_dokumen: TandaTerimaSifat;
+  partner_type: TandaTerimaPartnerType;
+  partner_id: number | null;
+  partner_nama?: string | null;
+  no_referensi?: string | null;
+  keterangan?: string | null;
+  penerima_nama?: string | null;
+  penyerah_nama?: string | null;
+  created_at?: string;
+  updated_at?: string;
+  // Joined fields
+  partner_master_nama?: string;
+  partner_master_alamat?: string;
+  partner_master_telepon?: string;
+  details?: TandaTerimaDetail[];
+}
+
 // --- OTA AUTO-UPDATE ---
 export interface OtaManifest {
   version: string;
@@ -326,6 +377,7 @@ export interface TransferDocumentPayload {
     qty: number;
     price?: number;
     subtotal?: number;
+    keterangan?: string;
   }>;
 }
 
@@ -336,6 +388,7 @@ export type ExportDatasetKey =
   | 'sj_in'
   | 'sj_out'
   | 'sample'
+  | 'tanda_terima'
   | 'invoice_in'
   | 'invoice_out'
   | 'payment_in'
@@ -358,6 +411,7 @@ export interface HumanBackupPreviewCounts {
   sj_in: number;
   sj_out: number;
   sample: number;
+  tanda_terima: number;
   invoice_in: number;
   invoice_out: number;
   payment_in: number;

@@ -877,5 +877,79 @@ body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #00000
     <div class="sig-company">{{company_name}}</div>
   </div>
 </div>`
+  },
+  {
+    doc_type: 'TT',
+    name: 'Tanda Terima (PDF / A4)',
+    css_content: `* { box-sizing: border-box; margin: 0; padding: 0; }
+@page { size: A4 portrait; margin: 12mm 14mm; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 11.5px; color: #000000; padding: 0; line-height: 1.45; }
+.company-block { margin-bottom: 10px; }
+.company-block .company-name { font-weight: 700; font-size: 12.5px; text-transform: uppercase; margin-bottom: 2px; }
+.company-block .company-addr { white-space: pre-line; text-transform: uppercase; }
+.doc-title { text-align: center; font-size: 14px; font-weight: 700; letter-spacing: 0.6px; margin: 6px 0 14px; text-transform: uppercase; }
+.meta-grid { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 14px; }
+.meta-left { width: 58%; }
+.meta-right { width: 38%; }
+.meta-table { width: 100%; border-collapse: collapse; }
+.meta-table td { padding: 2.5px 0; vertical-align: top; font-size: 11.5px; }
+.meta-table td.lbl { width: 104px; font-weight: 600; }
+.meta-table td.sep { width: 14px; text-align: center; }
+table.items { width: 100%; border-collapse: collapse; margin-bottom: 14px; border: 1.5px solid #000000; }
+table.items th { border: 1px solid #000000; padding: 6px 8px; font-weight: 700; font-size: 11.5px; text-align: center; background: #f8fafc; }
+table.items td { border: 1px solid #000000; padding: 6px 8px; font-size: 11.5px; vertical-align: top; }
+.tt-note { margin-bottom: 18px; font-size: 11.5px; white-space: pre-line; border: 1px solid #cbd5e1; padding: 10px 12px; border-radius: 4px; background: #f8fafc; }
+.tt-note-lbl { font-weight: 700; margin-bottom: 4px; display: block; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.signatures { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 28px; padding: 0 32px; }
+.sig-col { width: 200px; text-align: center; }
+.sig-title { font-weight: 600; }
+.sig-space { height: 64px; }
+.sig-name { font-weight: 700; border-top: 1px solid #334155; padding-top: 4px; }`,
+    html_content: `<div class="company-block">
+  <div class="company-name">{{company_name}}</div>
+  <div class="company-addr">{{company_address}}</div>
+</div>
+
+<div class="doc-title">TANDA TERIMA</div>
+
+<div class="meta-grid">
+  <div class="meta-left">
+    <table class="meta-table">
+      <tr><td class="lbl">NO. TT</td><td class="sep">:</td><td>{{no_tt}}</td></tr>
+      <tr><td class="lbl">TANGGAL</td><td class="sep">:</td><td>{{tgl_long}}</td></tr>
+      <tr><td class="lbl">PIHAK TERKAIT</td><td class="sep">:</td><td>{{partner_display}}</td></tr>
+      <tr><td class="lbl">ALAMAT</td><td class="sep">:</td><td style="white-space: pre-line;">{{partner_alamat}}</td></tr>
+      <tr><td class="lbl">NO. TELP</td><td class="sep">:</td><td>{{partner_telepon}}</td></tr>
+    </table>
+  </div>
+  <div class="meta-right">
+    <table class="meta-table">
+      <tr><td class="lbl">KATEGORI</td><td class="sep">:</td><td>{{kategori_label}}</td></tr>
+      <tr><td class="lbl">SIFAT</td><td class="sep">:</td><td>{{sifat_label}}</td></tr>
+      <tr><td class="lbl">NO. REFERENSI</td><td class="sep">:</td><td>{{no_referensi_display}}</td></tr>
+    </table>
+  </div>
+</div>
+
+{{tt_items_section}}
+
+<div class="tt-note">
+  <span class="tt-note-lbl">Keterangan :</span>{{keterangan}}
+</div>
+
+<div class="signatures">
+  <div class="sig-col">
+    <div class="sig-title">Diserahkan Oleh,</div>
+    <div class="sig-space"></div>
+    <div class="sig-name">{{penyerah_display}}</div>
+  </div>
+  <div class="sig-col">
+    <div class="sig-title">Diterima Oleh,</div>
+    <div class="sig-space"></div>
+    <div class="sig-name">{{penerima_display}}</div>
+  </div>
+</div>`
   }
 ];

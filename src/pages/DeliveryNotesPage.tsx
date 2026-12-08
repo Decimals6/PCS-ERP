@@ -155,6 +155,7 @@ export const DeliveryNotesPage: React.FC = () => {
           barang_kode: d.barang_kode,
           barang_nama: d.barang_nama,
           barang_satuan: d.satuan,
+          keterangan: d.keterangan || '',
         };
       })
       .filter((x: DeliveryNoteDetail) => x.qty_sent > 0);
@@ -516,6 +517,7 @@ export const DeliveryNotesPage: React.FC = () => {
                       <tr>
                         <th className="p-2.5">Barang</th>
                         <th className="p-2.5 w-32 text-right">Qty ({form.type === 'in' ? 'Masuk' : 'Keluar'})</th>
+                        <th className="p-2.5 w-56">Keterangan</th>
                         <th className="p-2.5 w-10"></th>
                       </tr>
                     </thead>
@@ -540,6 +542,15 @@ export const DeliveryNotesPage: React.FC = () => {
                               value={item.qty_sent}
                               onChange={(e) => updateItem(idx, { qty_sent: Number(e.target.value) })}
                               className="w-full rounded border px-2 py-1.5 text-right font-semibold"
+                            />
+                          </td>
+                          <td className="p-2">
+                            <input
+                              type="text"
+                              value={item.keterangan || ''}
+                              onChange={(e) => updateItem(idx, { keterangan: e.target.value })}
+                              placeholder="Keterangan item (opsional)..."
+                              className="w-full rounded border px-2 py-1.5"
                             />
                           </td>
                           <td className="p-2 text-center">
