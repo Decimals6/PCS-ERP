@@ -13,16 +13,39 @@ export interface AppRelease {
   changes: ReleaseNoteItem[];
 }
 
-export const APP_VERSION = '1.0.8';
+export const APP_VERSION = '1.0.9';
 export const APP_NAME = 'PCS-ERP';
 
 export const APP_RELEASES: AppRelease[] = [
+  {
+    version: '1.0.9',
+    date: '18 Desember 2026',
+    codename: 'Satuan Detail Surat Jalan & Tarik Invoice',
+    schemaVersion: 16,
+    isCurrent: true,
+    summary:
+      'Penambahan kolom satuan per baris item pada Surat Jalan (beserta cetak PDF/Dot Matrix) dan penerusan otomatis satuan Surat Jalan saat ditarik ke Invoice.',
+    changes: [
+      {
+        type: 'feature',
+        text: 'Input Satuan di Surat Jalan: Setiap baris barang pada Surat Jalan kini memiliki kolom Satuan yang otomatis terisi dari PO/SO atau master barang dan dapat disesuaikan per dokumen.',
+      },
+      {
+        type: 'improvement',
+        text: 'Cetak PDF/Dot Matrix & Tarik ke Invoice: Template cetak SJ dan SJ_DOT kini menampilkan satuan dari detail Surat Jalan, dan penarikan Surat Jalan ke Invoice otomatis menggunakan satuan dari Surat Jalan.',
+      },
+      {
+        type: 'database',
+        text: 'Migrasi skema database lokal SQLite v16 (penambahan kolom satuan pada tabel delivery_note_details).',
+      },
+    ],
+  },
   {
     version: '1.0.8',
     date: '8 Desember 2026',
     codename: 'Modul Tanda Terima (TT) & Keterangan Detail Item',
     schemaVersion: 15,
-    isCurrent: true,
+    isCurrent: false,
     summary:
       'Penambahan modul standalone Tanda Terima (TT) tanpa memengaruhi stok barang serta dukungan keterangan per baris detail item pada PO/SO, Surat Jalan, dan Invoice.',
     changes: [

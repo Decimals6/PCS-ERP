@@ -1,7 +1,7 @@
 import { getDb, queryOne, queryAll, execute, saveDatabase } from './database';
 import { DEFAULT_PDF_TEMPLATES } from './defaultTemplates';
 
-const LATEST_SCHEMA_VERSION = 15;
+const LATEST_SCHEMA_VERSION = 16;
 
 function addColumnIfNotExists(table: string, column: string, definition: string): void {
   const cols = queryAll<{ name: string }>(`PRAGMA table_info(${table})`);
@@ -75,6 +75,10 @@ export function runMigrations(): void {
 
   if (currentVersion < 15) {
     migrateToV15();
+  }
+
+  if (currentVersion < 16) {
+    migrateToV16();
   }
 
   if (currentVersion < LATEST_SCHEMA_VERSION) {
@@ -566,5 +570,9 @@ function migrateToV15(): void {
   addColumnIfNotExists('order_details', 'keterangan', "TEXT NOT NULL DEFAULT ''");
   addColumnIfNotExists('delivery_note_details', 'keterangan', "TEXT NOT NULL DEFAULT ''");
   addColumnIfNotExists('invoice_details', 'keterangan', "TEXT NOT NULL DEFAULT ''");
+}
+
+function migrateToV16(): void {
+  addColumnIfNotExists('delivery_note_details', 'satuan', "TEXT NOT NULL DEFAULT ''");
 }
 

@@ -337,19 +337,19 @@ export function buildDocumentHtml(docType: DocType, docId: number): { html: stri
 
     const itemsRows = (dn.details || [])
       .map(
-        (d, idx) => `<tr><td class="text-center">${idx + 1}</td><td>${escapeHtml(d.barang_kode || '-')}</td><td>${escapeHtml(d.part_number || '-')}</td><td>${escapeHtml(d.barang_nama || '-')}</td><td class="text-right">${d.qty_sent}</td><td>${escapeHtml(d.barang_satuan || 'PCS')}</td></tr>`
+        (d, idx) => `<tr><td class="text-center">${idx + 1}</td><td>${escapeHtml(d.barang_kode || '-')}</td><td>${escapeHtml(d.part_number || '-')}</td><td>${escapeHtml(d.barang_nama || '-')}</td><td class="text-right">${d.qty_sent}</td><td>${escapeHtml(d.satuan || d.barang_satuan || 'PCS')}</td></tr>`
       )
       .join('');
 
     const itemsRowsSjPdf = (dn.details || [])
       .map(
-        (d, idx) => `<tr><td class="text-center">${idx + 1}</td><td class="text-center">${formatQtyDot(d.qty_sent)} ${escapeHtml(formatSatuanSj(d.barang_satuan))}</td><td>${escapeHtml(d.barang_nama || '-')}</td><td>${escapeHtml(d.keterangan || '')}</td></tr>`
+        (d, idx) => `<tr><td class="text-center">${idx + 1}</td><td class="text-center">${formatQtyDot(d.qty_sent)} ${escapeHtml(formatSatuanSj(d.satuan || d.barang_satuan))}</td><td>${escapeHtml(d.barang_nama || '-')}</td><td>${escapeHtml(d.keterangan || '')}</td></tr>`
       )
       .join('');
 
     const itemsRowsSjDot = (dn.details || [])
       .map(
-        (d, idx) => `<tr><td class="text-center">${idx + 1}</td><td class="text-center">${formatQtyDot(d.qty_sent)} ${escapeHtml(formatSatuanSj(d.barang_satuan))}</td><td>${escapeHtml(d.barang_nama || '-')}</td><td>${escapeHtml(d.keterangan || '')}</td></tr>`
+        (d, idx) => `<tr><td class="text-center">${idx + 1}</td><td class="text-center">${formatQtyDot(d.qty_sent)} ${escapeHtml(formatSatuanSj(d.satuan || d.barang_satuan))}</td><td>${escapeHtml(d.barang_nama || '-')}</td><td>${escapeHtml(d.keterangan || '')}</td></tr>`
       )
       .join('');
 

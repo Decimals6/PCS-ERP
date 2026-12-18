@@ -194,7 +194,7 @@ export function getDeliveryNoteById(id: number): DeliveryNote | null {
     `SELECT dnd.*,
             b.kode AS barang_kode,
             b.nama AS barang_nama,
-            b.satuan AS barang_satuan,
+            COALESCE(NULLIF(dnd.satuan, ''), b.satuan, 'PCS') AS barang_satuan,
             b.part_number
      FROM delivery_note_details dnd
      LEFT JOIN barang b ON dnd.barang_id = b.id
@@ -230,7 +230,7 @@ export function getDeliveryNoteForInvoice(no: string): DeliveryNoteForInvoiceRes
       barang_nama: d.barang_nama,
       part_number: d.part_number,
       qty: Number(d.qty_sent || 0),
-      satuan: matchedOrderDetail?.satuan || d.barang_satuan || 'PCS',
+      satuan: d.satuan || matchedOrderDetail?.satuan || d.barang_satuan || 'PCS',
       price: matchedOrderDetail ? Number(matchedOrderDetail.price || 0) : 0,
       keterangan: d.keterangan || matchedOrderDetail?.keterangan || '',
     };
@@ -360,14 +360,16 @@ function applyDeliveryEffects(dnId: number, data: DeliveryNote): void {
     }
     affectedBarangIds.add(item.barang_id);
 
+    const barang = queryOne<{ stock: number; satuan: string }>('SELECT stock, satuan FROM barang WHERE id = ?', [item.barang_id]);
+    const itemSatuan = String(item.satuan || item.barang_satuan || barang?.satuan || 'PCS').trim() || 'PCS';
+
     execute(
-      `INSERT INTO delivery_note_details (delivery_note_id, order_detail_id, barang_id, qty_sent, keterangan)
-       VALUES (?, ?, ?, ?, ?)`,
-      [dnId, item.order_detail_id ?? null, item.barang_id, qtySent, String(item.keterangan || '').trim()],
+      `INSERT INTO delivery_note_details (delivery_note_id, order_detail_id, barang_id, qty_sent, satuan, keterangan)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [dnId, item.order_detail_id ?? null, item.barang_id, qtySent, itemSatuan, String(item.keterangan || '').trim()],
       false
     );
 
-    const barang = queryOne<{ stock: number }>('SELECT stock FROM barang WHERE id = ?', [item.barang_id]);
     const stokSebelum = barang ? Number(barang.stock || 0) : 0;
     const stokSesudah = data.type === 'in' ? stokSebelum + qtySent : stokSebelum - qtySent;
 
@@ -1002,7 +1004,7 @@ export function buildTransferPayload(
       barang_kode: d.barang_kode || '',
       barang_nama: d.barang_nama || '',
       part_number: d.part_number || '',
-      satuan: d.barang_satuan || 'PCS',
+      satuan: d.satuan || d.barang_satuan || 'PCS',
       qty: d.qty_sent,
       keterangan: d.keterangan || '',
     })),

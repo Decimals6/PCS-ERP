@@ -1,7 +1,7 @@
 {
-  "version": "1.0.8",
-  "releaseDate": "8 Desember 2026",
-  "notes": "Modul Tanda Terima (TT) & Keterangan Detail Item",
+  "version": "1.0.9",
+  "releaseDate": "18 Desember 2026",
+  "notes": "Satuan Detail Surat Jalan & Tarik Invoice",
   "bundleUrl": "https://raw.githubusercontent.com/Decimals6/PCS-ERP/main/ota/app-bundle.zip",
-  "sha256": "4e857200da7b8829567ae82a06a1c77f47afd3c44b8c7e71ecc8eb96c7eb67c3"
+  "sha256": "ea3575fb7a2f0695fdb3163066508f6cdec264479f3ca4096672379125b5fbe4"
 }

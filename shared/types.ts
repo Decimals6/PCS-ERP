@@ -85,6 +85,7 @@ export interface DeliveryNoteDetail {
   order_detail_id: number | null;
   barang_id: number;
   qty_sent: number;
+  satuan?: string;
   keterangan?: string;
   // Joined fields
   barang_kode?: string;

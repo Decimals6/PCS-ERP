@@ -144,7 +144,7 @@ function fetchDeliveryNotesDataset(type: 'in' | 'out', startDate?: string, endDa
        b.kode AS barang_kode,
        b.part_number AS part_number,
        b.nama AS barang_nama,
-       b.satuan AS barang_satuan,
+       COALESCE(NULLIF(dnd.satuan, ''), b.satuan, 'PCS') AS barang_satuan,
        dnd.qty_sent AS qty_sent
      FROM delivery_notes dn
      LEFT JOIN orders o ON o.no = dn.order_no
