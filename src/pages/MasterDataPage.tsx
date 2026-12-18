@@ -133,7 +133,7 @@ export const MasterDataPage: React.FC = () => {
         part_number: form.part_number || '',
         supplier_id: form.supplier_id ? Number(form.supplier_id) : null,
         nama: form.nama || '',
-        satuan: form.satuan || 'PCS',
+        satuan: String(form.satuan || '').trim() || 'PCS',
         keterangan: form.keterangan || '',
         stock: Number(form.stock || 0),
       };
@@ -543,8 +543,9 @@ export const MasterDataPage: React.FC = () => {
                   <label className="mb-1 block font-medium">Satuan</label>
                   <input
                     type="text"
-                    value={form.satuan || 'PCS'}
+                    value={form.satuan ?? ''}
                     onChange={(e) => setForm({ ...form, satuan: e.target.value })}
+                    placeholder="PCS"
                     className="w-full rounded-lg border px-3 py-2"
                   />
                 </div>

@@ -13,16 +13,31 @@ export interface AppRelease {
   changes: ReleaseNoteItem[];
 }
 
-export const APP_VERSION = '1.0.9';
+export const APP_VERSION = '1.0.10';
 export const APP_NAME = 'PCS-ERP';
 
 export const APP_RELEASES: AppRelease[] = [
+  {
+    version: '1.0.10',
+    date: '18 Desember 2026',
+    codename: 'Perbaikan Input Satuan Master Barang',
+    schemaVersion: 16,
+    isCurrent: true,
+    summary:
+      'Perbaikan bug pada form Tambah/Edit Master Barang agar kolom Satuan dapat dihapus dan diubah bebas tanpa langsung terisi otomatis saat mengetik.',
+    changes: [
+      {
+        type: 'improvement',
+        text: 'Perbaikan Input Satuan Master Barang: Kolom Satuan pada form Tambah/Edit Barang kini dapat dikosongkan dan diedit bebas (nilai default PCS hanya diterapkan saat disimpan jika tetap kosong).',
+      },
+    ],
+  },
   {
     version: '1.0.9',
     date: '18 Desember 2026',
     codename: 'Satuan Detail Surat Jalan & Tarik Invoice',
     schemaVersion: 16,
-    isCurrent: true,
+    isCurrent: false,
     summary:
       'Penambahan kolom satuan per baris item pada Surat Jalan (beserta cetak PDF/Dot Matrix) dan penerusan otomatis satuan Surat Jalan saat ditarik ke Invoice.',
     changes: [

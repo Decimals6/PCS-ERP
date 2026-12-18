@@ -1,7 +1,7 @@
 {
-  "version": "1.0.9",
+  "version": "1.0.10",
   "releaseDate": "18 Desember 2026",
-  "notes": "Satuan Detail Surat Jalan & Tarik Invoice",
+  "notes": "Perbaikan Input Satuan Master Barang",
   "bundleUrl": "https://raw.githubusercontent.com/Decimals6/PCS-ERP/main/ota/app-bundle.zip",
-  "sha256": "ea3575fb7a2f0695fdb3163066508f6cdec264479f3ca4096672379125b5fbe4"
+  "sha256": "7ce1d4bc807015e1d9b5fd0dedb1a9fb5da07e2ff2bea4c4cbffa2fdae3d126a"
 }
